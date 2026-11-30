@@ -100,26 +100,34 @@ Once authenticated, operators submit module requests formatted as:
 ```
 
 ### 3.0 Hybrid Dispatch Decision Architecture
-`server.py` evaluates the requested `module`:
+`server.py` routes an operator command **agent-first**: a live victim always
+wins; the server's own Python modules answer only when explicitly requested
+or when no target is online.
 
 ```
                  Incoming Operator Command
                             │
-               Is module in server MODULES?
-             (ssh, rdp, registry, activity)
+              ┌─ "where": "server" ────────┐ YES → Execute locally
+              │  (explicit opt-in)?        │        (ssh/rdp/registry/activity
+              └────────────┬───────────────┘         on the SERVER HOST)
+                           │ NO
+                  Is a DLL agent connected?
                      /              \
                    YES               NO
                    /                  \
-        Execute locally via      Forward via relay_to_agent()
-        Python / psutil on       to AppInit_DLLs.dll on victim
-        Server Host              (e.g., notify, shell)
-                   \                  /
-                    ▼                ▼
+        Forward via relay_to_agent()   Is module in server MODULES?
+        to AppInit_DLLs.dll on victim    → YES: execute locally, response
+        (activity, registry, notify,      stamped "note": "EXECUTED ON THE
+         shell, defender, …)              C2 SERVER HOST — no target agent
+                   \                     is connected; data is NOT from
+                    \                    the victim."
+                     \                   → NO: error "No agent connected"
+                           ▼
                  Return Synchronous JSON Response
 ```
 
-1. **Server-Side Python Modules**: Handled locally by [`activity_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/activity_module.py), [`rdp_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/rdp_module.py), [`registry_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/registry_module.py), or [`ssh_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/ssh_module.py).
-2. **Victim Implant Modules**: Forwarded over the active TCP connection to `AppInit_DLLs.dll` (`dll.cpp`) via `forward()` with a 30-second response timeout. If no agent is connected, the server immediately returns `{"status": "error", "message": "No agent connected — is the DLL running on the target?"}`.
+1. **Server-Side Python Modules**: [`activity_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/activity_module.py), [`rdp_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/rdp_module.py), [`registry_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/registry_module.py), [`ssh_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/ssh_module.py) — reachable on demand via `"where": "server"` (force) or automatically as offline fallback (labeled).
+2. **Victim Implant Modules** (default path): forwarded over the live TCP session to `AppInit_DLLs.dll` (`dll.cpp`) via `relay_to_agent()` with a 30-second response timeout. If no agent is connected and the module is not server-side, the server returns `{"status": "error", "message": "No agent connected — is the DLL running on the target?"}`.
 
 ---
 
@@ -218,6 +226,26 @@ Push events originate from the victim agent and are broadcasted by the server to
 }
 ```
 
+### Agent Lifecycle Events (server-generated)
+In addition to victim telemetry, the **server** broadcasts connection-lifecycle
+events so operators always know which target is on the hook:
+
+```json
+{"event": "agent_joined", "peer": "192.168.1.24:55058",
+ "message": "New agent connected from 192.168.1.24:55058"}
+```
+```json
+{"event": "agent_left", "peer": "192.168.1.24:55058",
+ "message": "Agent 192.168.1.24:55058 disconnected"}
+```
+An operator that authenticates **after** the agent did receives a snapshot
+instead of having missed the join moment:
+```json
+{"event": "agent_snapshot", "peers": ["192.168.1.24:55058"]}
+```
+`agent_tui.py` renders these as `📨 / 📴 / 👥` lines and keeps the header's
+`victim:` field live from them.
+
 ---
 
 ## 5. Out-of-Band Direct Reverse Shell Protocol
@@ -240,7 +268,7 @@ sequenceDiagram
     Note over Op,Cmd: Direct Duplex Stream Active (VT100 / Raw Bytes)
     Op->>Cmd: "whoami\r\n"
     Cmd-->>Op: "victim-pc\\labuser\r\n"
-    Note over Op: Ctrl+] detaches console; socket remains alive
+    Note over Op: Ctrl+] detaches the console, the socket remains alive
 ```
 
 - The stream passes directly between the victim socket and the operator terminal.

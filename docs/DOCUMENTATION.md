@@ -155,7 +155,7 @@ graph TB
 The system operates across three tiers:
 1. **Operator Tier**: Consisting of [`client.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2core/client.py) (interactive CLI) and [`agent_tui.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent_tui.py) (LLM-driven interface featuring approval controls for destructive actions).
 2. **Relay Tier**: Represented by [`c2_server/server.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/server.py), which handles TLS encryption, operator token authentication, command routing, and asynchronous push event distribution.
-3. **Implant / Victim Tier**: Comprising the initial privilege escalation payload ([`red.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/red.cpp)), the core payload DLL ([`dll.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/dll.cpp)), and the failsafe watchdog ([`SAFE.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/SAFE.cpp)).
+3. **Implant / Victim Tier**: Comprising the initial privilege escalation payload ([`red.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/red.cpp)), the core payload DLL ([`dll.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/dll.cpp)) — which now runs **standalone**; its former `DllMain` failsafe thread that re-armed the watchdog was disabled for host stability — and the optional standalone persistence watchdog ([`SAFE.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/SAFE.cpp)).
 
 ---
 
@@ -342,6 +342,7 @@ Value: LoadAppInit_DLLs = 1 (DWORD)
 Value: RequireSignedAppInit_DLLs = 0 (DWORD)
 ```
 
+- **File staging**: the current installer (`main.exe` from `red.cpp`) first copies the `AppInit_DLLs.dll` sitting next to it into `%USERPROFILE%`, so the registry pointer below always references a real staged file.
 - **Mechanism**: The dynamic link library `user32.dll` is loaded by nearly every process that creates a graphical user interface or interacts with the Windows messaging subsystem.
 - During initialization (`user32!InitUserApiHook`), `user32.dll` checks the `AppInit_DLLs` registry key. If `LoadAppInit_DLLs` is set to 1, it calls `LoadLibrary()` on each DLL listed in the key.
 - **Execution**: On `DLL_PROCESS_ATTACH`, [`dll.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/dll.cpp) initializes its network sockets, connects to the C2 server, and begins executing commands in the background without requiring standard process injection hooks.
@@ -478,7 +479,7 @@ For interactive shell access, relying on JSON command encapsulation introduces p
                  │   Bound directly to child cmd.exe process         │
 ```
 
-1. The operator launches a local TCP listener on port `4445` using `client.py`'s `shell_open` command.
+1. The operator launches a local TCP listener on port `4445` using the operator console's `shell` command (exposed as `shell_open` in the AI agent tool layer).
 2. The operator sends a `shell` module command through the C2 JSON channel, instructing the DLL to connect back to `<operator_ip>:4445`.
 3. In [`dll.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/dll.cpp), the implant connects out, allocates an anonymous pipe or directly assigns the socket handle to `STARTUPINFO.hStdInput`, `hStdOutput`, and `hStdError`, and calls `CreateProcessA("cmd.exe")`.
 4. The operator interacts with an unbuffered native shell, leaving the main C2 connection free for concurrent operations.

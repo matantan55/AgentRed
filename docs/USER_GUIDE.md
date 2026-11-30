@@ -22,7 +22,7 @@
 4. [End-to-End Adversary Simulation Runbook](#4-end-to-end-adversary-simulation-runbook)
    - 4.1 [Phase 1: Binary Staging & Authenticode Spoofing](#41-phase-1-binary-staging--authenticode-spoofing)
    - 4.2 [Phase 2: Loader Execution, PEB Masquerading & PrivEsc](#42-phase-2-loader-execution-peb-masquerading--privesc)
-   - 4.3 [Phase 3: Persistence Injection & Watchdog Arming](#43-phase-3-persistence-injection--watchdog-arming)
+   - 4.3 [Phase 3: Persistence Arming](#43-phase-3-persistence-arming)
    - 4.4 [Phase 4: Autonomous C2 & Live Shell Access](#44-phase-4-autonomous-c2--live-shell-access)
    - 4.5 [Phase 5: Authorized Teardown & Remediation](#45-phase-5-authorized-teardown--remediation)
 5. [Operational OPSEC & Noise Profile Matrix](#5-operational-opsec--noise-profile-matrix)
@@ -381,19 +381,22 @@ Deliver `main.exe` (compiled from [`red.cpp`](file:///Users/matanmishali/AntiGra
 
 ---
 
-### 4.3 Phase 3: Persistence Injection & Watchdog Arming
-Stage `AppInit_DLLs.dll` and `SAFE.exe` in `%USERPROFILE%`:
+### 4.3 Phase 3: Persistence Arming
+Build the implant with your C2 host injected — the source carries only the `ATTACKER_IP` placeholder, and the build refuses to run without it:
+```bash
+ATTACKER_IP=$(ipconfig getifaddr en0) bash build_dll.sh
+```
+Place `main.exe` and `AppInit_DLLs.dll` in the **same folder** on the victim, then run `main.exe` (standard user — it elevates silently):
 
-1. **AppInit_DLLs Registration**:
-   The loader registers the DLL path in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows`:
+1. **File Staging**: `main.exe` copies `AppInit_DLLs.dll` from its own directory to `%USERPROFILE%\AppInit_DLLs.dll`.
+2. **AppInit_DLLs Registration**:
+   The installer registers the DLL path in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows`:
    - `AppInit_DLLs` = `C:%HOMEPATH%\AppInit_DLLs.dll`
    - `LoadAppInit_DLLs` = `1`
-   - `RequireSignedAppInit_DLLs` = `0`
-   Every GUI desktop application loading `user32.dll` automatically injects `AppInit_DLLs.dll`.
-2. **Watchdog Arming & DACL Locking**:
-   - `SAFE.exe` is added to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`"Windows Security Health"`).
-   - Strict Discretionary Access Control Lists (DACLs) are applied to both `AppInit_DLLs.dll` and `SAFE.exe`, denying `DELETE` permissions to `Everyone`.
-   - On every login, `SAFE.exe` silently checks and restores any purged registry keys or altered file permissions.
+   - `RequireSignedAppInit_DLLs` = `0` — without this, the 64-bit loader silently skips unsigned AppInit DLLs.
+   Every GUI desktop application loading `user32.dll` automatically injects `AppInit_DLLs.dll`; a global singleton mutex ensures only the first injected process runs the C2 agent.
+
+> **Lab-build note**: the DLL is **standalone**. The legacy `DllMain` failsafe thread that re-copied and re-armed `SAFE.exe` has been disabled — it destabilized the host. `SAFE.exe` remains available as an **optional** watchdog: run it separately to arm its `HKCU\...\Run` entry (`"Windows Security Health"`) and the DACL delete-protection on both files.
 
 ---
 
