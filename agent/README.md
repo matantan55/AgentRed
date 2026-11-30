@@ -89,6 +89,11 @@ A **busy indicator** spins (braille ⠋⠙⠹…) beside the prompt the moment y
 submit — with phase + elapsed seconds (`thinking…`, `running top_cpu on the
 target…`, `awaiting your approval…`) — until the task's output lands and the
 bridge goes idle.
+The header shows live identity — `c2 server <host>:<port> · victim <ip:port>` —
+with the **victim** field kept current by the server's `agent_joined` /
+`agent_left` / `agent_snapshot` lifecycle pushes (rendered as 📨 / 📴 / 👥
+lines), so it is always explicit which machine a command will reach: the
+server address is where you dial, the victim is who you control.
 Mutations open an **Approve / Deny** panel inline — nothing touches the
 target until you click Approve. Victim notification pushes appear in the
 transcript in real time. The old keyboard REPL (`agent.py`) still works and

@@ -160,7 +160,8 @@ x86_64-w64-mingw32-g++ -static red.cpp -o main.exe \
 cd c2_server
 pip install -r requirements.txt
 
-# Start C2 server (Default: 127.0.0.1:4444, token: changeme)
+# Start C2 server (binds 0.0.0.0:4444 by default so the VM can reach it;
+# token: changeme, or export C2_AUTH_TOKEN=*** --token)
 python server.py --host 0.0.0.0 --port 4444 --token secret123
 ```
 
