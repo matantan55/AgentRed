@@ -11,3 +11,4 @@ exe/
 *.pyo
 *.pyd
 __pycache__/
+/standalone.exe
