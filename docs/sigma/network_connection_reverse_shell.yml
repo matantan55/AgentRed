@@ -1,0 +1,38 @@
+title: Reverse Shell Outbound TCP Connection from Interpreter Process
+id: 7c3e1b8d-5f42-4a0e-9d27-1a4f6c0b8e2a
+status: experimental
+description: Detects cmd.exe or powershell.exe initiating outbound TCP connections, which is the primary behavioral signature of a reverse shell payload. Legitimate instances of these interpreters rarely make direct TCP connections; network activity is almost exclusively the result of piped redirection to a socket (e.g., via nc, System.Net.Sockets, or WSASocket). Covers both native and WoW64 paths.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1059/003/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.command_and_control
+    - attack.t1059.001
+    - attack.t1059.003
+logsource:
+    category: network_connection
+    product: windows
+    definition: Requires Sysmon Event ID 3 (NetworkConnect) with process image logging
+detection:
+    selection:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        Initiated: 'true'
+        Protocol: 'tcp'
+    filter_legitimate:
+        DestinationPort:
+            - 80
+            - 443
+        DestinationHostname|endswith:
+            - '.microsoft.com'
+            - '.windowsupdate.com'
+    condition: selection and not filter_legitimate
+falsepositives:
+    - PowerShell scripts that call Invoke-WebRequest or Invoke-RestMethod for legitimate administration. Tune the filter_legitimate block with known-good destination FQDNs or internal IP ranges specific to your environment.
+level: high

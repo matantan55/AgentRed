@@ -1,0 +1,34 @@
+title: Windows Defender Exclusion or Disablement via PowerShell
+id: 6f2c9b4e-7a18-4d3c-b05f-3e8a1d6c9f2e
+status: experimental
+description: Detects PowerShell commands that add Defender exclusions (path, process, or extension) or disable real-time monitoring via Set-MpPreference. Adversaries use these cmdlets to carve out unmonitored execution space for payloads before or during an intrusion.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_add_exclusion:
+        CommandLine|contains|all:
+            - 'Add-MpPreference'
+            - '-ExclusionPath'
+            - '-ExclusionProcess'
+            - '-ExclusionExtension'
+    selection_disable_realtime:
+        CommandLine|contains|all:
+            - 'Set-MpPreference'
+            - '-DisableRealtimeMonitoring'
+            - '$true'
+    filter_legitimate:
+        CommandLine|contains:
+            - 'WindowsDefender\Exclusions'
+    condition: (selection_add_exclusion or selection_disable_realtime) and not filter_legitimate
+falsepositives:
+    - Authorised IT admin scripts or EDR deployment procedures that must exclude specific tooling paths. Verify against approved exclusion management processes.
+level: high

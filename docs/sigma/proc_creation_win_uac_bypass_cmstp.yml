@@ -1,0 +1,33 @@
+title: UAC Bypass via CMSTP.exe
+id: 3b7e5c2a-1f94-4d6b-8e3a-7c0d9f2b5e8a
+status: experimental
+description: Detects UAC bypass abuse of cmstp.exe (Microsoft Connection Manager Profile Installer). Attackers supply a crafted INF file with RunPreSetupCommands to auto-elevate arbitrary payloads. Detects both the /au flag invocation and child processes spawned by cmstp.exe.
+references:
+    - https://attack.mitre.org/techniques/T1218/003/
+    - https://attack.mitre.org/techniques/T1548/002/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.privilege_escalation
+    - attack.defense_evasion
+    - attack.t1218.003
+    - attack.t1548.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_child:
+        ParentImage|endswith: '\cmstp.exe'
+    selection_flag:
+        Image|endswith: '\cmstp.exe'
+        CommandLine|contains|all:
+            - '/au'
+            - '.inf'
+    filter_legitimate_child:
+        Image|endswith:
+            - '\cmstp.exe'
+    condition: (selection_child and not filter_legitimate_child) or selection_flag
+falsepositives:
+    - Legitimate VPN or connection manager deployments using CMSTP for profile installation in enterprise environments. Verify the INF file origin and signing status.
+level: high

@@ -1,0 +1,37 @@
+title: Behavioral Token Theft - Privileged Process Handle Acquisition
+id: 2d5a8c1f-3e70-4b92-af64-9b1e0c7f4a3d
+status: experimental
+description: Detects any process opening a handle to a SYSTEM-level process with PROCESS_DUP_HANDLE (0x40) or the combined PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_DUP_HANDLE (0x1040) access mask. These access rights are the minimum required to duplicate a process token for privilege escalation via token theft (T1134.001). Unlike the winlogon-specific rule, this rule is source-agnostic and fires whether the targeted SYSTEM process is winlogon.exe, services.exe, lsass.exe, or any other high-privilege process.
+references:
+    - https://attack.mitre.org/techniques/T1134/001/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.privilege_escalation
+    - attack.defense_evasion
+    - attack.t1134.001
+logsource:
+    category: process_access
+    product: windows
+    definition: Requires Sysmon Event ID 10 (ProcessAccess) with GrantedAccess logging enabled
+detection:
+    selection:
+        GrantedAccess|contains:
+            - '0x0040'    # PROCESS_DUP_HANDLE
+            - '0x1040'    # PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_DUP_HANDLE
+    filter_legitimate_sources:
+        SourceImage|endswith:
+            - '\csrss.exe'
+            - '\lsass.exe'
+            - '\services.exe'
+            - '\wininit.exe'
+            - '\svchost.exe'
+            - '\MsMpEng.exe'
+    filter_legitimate_targets:
+        TargetImage|endswith:
+            - '\conhost.exe'
+    condition: selection and not filter_legitimate_sources and not filter_legitimate_targets
+falsepositives:
+    - Endpoint security products, process monitors (e.g. Process Hacker, Process Explorer), and some legitimate RPC-based inter-process communication. Tune filter_legitimate_sources for your environment's known-good tooling.
+level: high

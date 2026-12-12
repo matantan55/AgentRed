@@ -1,0 +1,27 @@
+title: Exefile Shell Handler Hijack in HKCU for UAC Bypass
+id: 4e7b2f9a-8c35-4a1d-b6e0-5f3c0a7d2e9b
+status: experimental
+description: Detects writes to HKCU\Software\Classes\exefile\shell\open\command, the per-user shell verb handler for .exe files. Auto-elevated processes such as slui.exe and fodhelper.exe inherit HKCU class registrations before HKLM, so an attacker who plants an arbitrary command here will have it executed with elevated privileges without a UAC prompt. This technique is used by red.cpp in the AgentRed lab.
+references:
+    - https://attack.mitre.org/techniques/T1546/012/
+    - https://attack.mitre.org/techniques/T1548/002/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.privilege_escalation
+    - attack.defense_evasion
+    - attack.persistence
+    - attack.t1546.012
+    - attack.t1548.002
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|contains: '\Software\Classes\exefile\shell\open\command'
+        TargetObject|startswith: 'HKCU\'
+    condition: selection
+falsepositives:
+    - Extremely rare in standard environments. Some legacy application compatibility shims may set user-scoped file associations, but writes to this exact key path are almost always malicious.
+level: critical

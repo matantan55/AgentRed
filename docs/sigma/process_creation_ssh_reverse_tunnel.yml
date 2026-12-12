@@ -1,0 +1,26 @@
+title: Suspicious SSH Reverse Tunnel with Host Key Checking Disabled
+id: 8b4f2d7c-9e61-4c3a-b05e-6a2d9c1f7b4e
+status: experimental
+description: Detects ssh.exe launched with the -R flag (remote port forwarding / reverse tunnel) in combination with StrictHostKeyChecking=no. The -R flag creates a reverse tunnel from a remote server back into the target network, used for persistent C2 channel establishment (T1572). Disabling strict host key checking suppresses interactive prompts, indicating non-interactive / scripted abuse. This combination is not expected in normal enterprise SSH usage.
+references:
+    - https://attack.mitre.org/techniques/T1572/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.command_and_control
+    - attack.t1572
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\ssh.exe'
+        CommandLine|contains|all:
+            - ' -R '
+            - 'StrictHostKeyChecking=no'
+    condition: selection
+falsepositives:
+    - Authorised DevOps or infrastructure automation that uses non-interactive SSH tunnels. Verify the user context, destination host, and whether the invocation is part of a known CI/CD pipeline or approved remote access solution.
+level: high

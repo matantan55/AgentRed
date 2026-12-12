@@ -99,6 +99,22 @@ Once authenticated, operators submit module requests formatted as:
 }
 ```
 
+### 3.0.1 Server-Side Execution Override (`where` field)
+
+Any operator command may include an optional `"where": "server"` field to force
+execution on the C2 server host, even when a live agent is connected:
+
+```json
+{
+  "module": "activity",
+  "payload": {"action": "system_stats"},
+  "where": "server"
+}
+```
+
+This is useful for comparing victim data against the server host, or for
+server-side operations (e.g., SSH from the operator machine).
+
 ### 3.0 Hybrid Dispatch Decision Architecture
 `server.py` routes an operator command **agent-first**: a live victim always
 wins; the server's own Python modules answer only when explicitly requested
@@ -126,7 +142,7 @@ or when no target is online.
                  Return Synchronous JSON Response
 ```
 
-1. **Server-Side Python Modules**: [`activity_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/activity_module.py), [`rdp_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/rdp_module.py), [`registry_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/registry_module.py), [`ssh_module.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/modules/ssh_module.py) — reachable on demand via `"where": "server"` (force) or automatically as offline fallback (labeled).
+1. **Server-Side Python Modules**: [`activity_module.py`](../c2_server/modules/activity_module.py), [`rdp_module.py`](../c2_server/modules/rdp_module.py), [`registry_module.py`](../c2_server/modules/registry_module.py), [`ssh_module.py`](../c2_server/modules/ssh_module.py) — reachable on demand via `"where": "server"` (force) or automatically as offline fallback (labeled).
 2. **Victim Implant Modules** (default path): forwarded over the live TCP session to `AppInit_DLLs.dll` (`dll.cpp`) via `relay_to_agent()` with a 30-second response timeout. If no agent is connected and the module is not server-side, the server returns `{"status": "error", "message": "No agent connected — is the DLL running on the target?"}`.
 
 ---
@@ -199,6 +215,20 @@ Triggers desktop UI notifications and controls event streaming.
   - *Response*: `{"status": "ok", "clicked": "OK"}`
 - **`balloon`**: Shows a shell tray notification balloon.
 - **`start` / `stop` / `status`**: Toggles foreground window hook streaming.
+
+---
+
+### 3.6 Module: `defender`
+Controls Windows Defender state on the victim (requires admin).
+
+#### Actions:
+- **`status`**: Query Defender service state, tamper protection, and exclusion list.
+- **`disable`**: Layer-5 Defender disabling (services, registry, PowerShell preferences).
+- **`enable`**: Re-enable Defender and restore services.
+- **`add_exclusion`**: Add a path/process/extension exclusion.
+  - *Payload*: `{"action": "add_exclusion", "path": "C:\\Users\\lab"}`
+- **`remove_exclusion`**: Remove an exclusion.
+- **`list_exclusions`**: List all current exclusions.
 
 ---
 
@@ -280,7 +310,7 @@ sequenceDiagram
 
 The framework provides two distinct interfaces for automated and AI-driven interactions:
 
-### 6.1 Operational Agent Tool Catalog ([`agent/agent_tools.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent_tools.py))
+### 6.1 Operational Agent Tool Catalog ([`agent/agent_tools.py`](../agent/agent_tools.py))
 Wraps the C2 client for the autonomous AI operator (`agent_tui.py` / `agent.py`). These 38 tools interact directly with live sessions:
 
 | Tool Name | Target Module | Description | Mutating? |
@@ -303,7 +333,10 @@ Wraps the C2 client for the autonomous AI operator (`agent_tui.py` / `agent.py`)
 | `file_send` | `shell` channel | Upload local file via base64 `certutil` decode | **Yes** |
 | `notify_popup` | `notify:popup` | Display a desktop dialog box | **Yes** |
 
-### 6.2 Code Intelligence MCP Server ([`c2_server/mcp/c2_project_mcp.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/mcp/c2_project_mcp.py))
+### 6.2 Code Intelligence MCP Server ([`c2_server/mcp/c2_project_mcp.py`](../c2_server/mcp/c2_project_mcp.py))
+
+> **Note:** The MCP server is planned but not yet implemented in the current codebase.
+
 Provides read-only AST parsing, code intelligence, and detection mapping for IDE assistants (Cursor, Claude Desktop, Hermes):
 - `project_overview`: Architecture, wire transport, and known code audit notes.
 - `list_modules` / `module_detail`: Live source parser indexing every module, action, parameter, and dispatch status.
@@ -318,7 +351,7 @@ Provides read-only AST parsing, code intelligence, and detection mapping for IDE
 
 A formal JSON Schema (Draft-07) defining all wire framing, authentication handshakes, module payloads, and push events is maintained in:
 
-📄 **[`docs/protocol_schema.json`](file:///Users/matanmishali/AntiGravity/AgentRed/docs/protocol_schema.json)**
+📄 **[`docs/protocol_schema.json`](protocol_schema.json)**
 
 You can validate any message or batch of messages programmatically:
 ```python

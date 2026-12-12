@@ -37,6 +37,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 import agent_tools
@@ -89,9 +91,25 @@ def llm_call(cfg, messages: list[dict],
     }).encode()
     req = urllib.request.Request(f"{cfg.base_url.rstrip('/')}/chat/completions",
                                  data=body, headers=headers)
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        data = json.loads(resp.read().decode())
-    return data["choices"][0]["message"]["content"]
+    last_exc: Exception | None = None
+    for attempt in range(4):  # 1 initial + 3 retries
+        if attempt:
+            delay = 2 ** (attempt - 1)  # 1, 2, 4 seconds
+            print(f"  ⏳ LLM request failed; retrying in {delay}s (attempt {attempt}/3) …")
+            time.sleep(delay)
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                data = json.loads(resp.read().decode())
+            return data["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 503):
+                last_exc = exc
+                continue
+            raise
+        except urllib.error.URLError as exc:
+            last_exc = exc
+            continue
+    raise last_exc  # type: ignore[misc]
 
 
 def extract_json(text: str) -> dict | None:
@@ -126,7 +144,8 @@ def extract_json(text: str) -> dict | None:
 
 def build_system_prompt(prompt_path: str) -> str:
     try:
-        base = open(prompt_path, encoding="utf-8").read()
+        with open(prompt_path, encoding="utf-8") as fh:
+            base = fh.read()
     except OSError:
         base = ("You are a security research operator for an authorized lab. "
                 "Use the tools below to fulfil the researcher's requests.")
@@ -222,6 +241,9 @@ def run_task_llm(task: str, messages: list, cfg) -> None:
     messages.append({"role": "user", "content": f"TASK: {task}"})
     tried: list[str] = []
     for step in range(cfg.max_steps):
+        if len(messages) > 40:
+            print("  ℹ trimming older context …")
+            messages[:] = [messages[0]] + messages[-30:]
         reply = llm_call(cfg, messages)
         parsed = extract_json(reply)
         if parsed is None:

@@ -1,6 +1,6 @@
 # AgentRed: Operator & Autonomous Agent User Guide
 
-> **Practical Guide**: Step-by-step instructions for operating the C2 infrastructure using both the interactive terminal client ([`client.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2core/client.py)) and the autonomous AI operator ([`agent_tui.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent_tui.py) / [`agent.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent.py)).
+> **Practical Guide**: Step-by-step instructions for operating the C2 infrastructure using both the interactive terminal client ([`client.py`](../c2core/client.py)) and the autonomous AI operator ([`agent_tui.py`](../agent/agent_tui.py) / [`agent.py`](../agent/agent.py)).
 
 ---
 
@@ -37,7 +37,7 @@ Ensure Python 3.10+ is installed. Set up the virtual environment and dependencie
 
 ```bash
 # 1. C2 Server & Client Dependencies
-cd /Users/matanmishali/AntiGravity/AgentRed/c2_server
+cd c2_server
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -51,7 +51,7 @@ pip install textual requests
 
 ## 2. Operating with the Interactive Client (`client.py`)
 
-The interactive client [`c2core/client.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2core/client.py) connects to [`server.py`](file:///Users/matanmishali/AntiGravity/AgentRed/c2_server/server.py) and presents an interactive `c2>` prompt.
+The interactive client [`c2core/client.py`](../c2core/client.py) connects to [`server.py`](../c2_server/server.py) and presents an interactive `c2>` prompt.
 
 ### 2.1 Connecting to the C2 Server
 
@@ -238,11 +238,11 @@ The AI operator interface wraps the C2 client into a conversational, autonomous 
 
 ### 3.1 Agent Modes & LLM Providers
 
-Navigate to the `agent` folder and run [`agent_tui.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent_tui.py):
+Navigate to the `agent` folder and run [`agent_tui.py`](../agent/agent_tui.py):
 
 #### Option 1: Live Cloud LLM via OpenRouter (Claude 3.5 Sonnet / DeepSeek)
 ```bash
-cd /Users/matanmishali/AntiGravity/AgentRed/agent
+cd agent
 export OPENROUTER_API_KEY="sk-or-v1-..."
 python3 agent_tui.py --host 127.0.0.1 --port 4444 --token changeme \
     --provider openrouter --model anthropic/claude-3.5-sonnet
@@ -255,7 +255,7 @@ ollama serve
 ollama pull llama3.1:8b
 
 # In terminal 2: run AgentRed TUI connected to Ollama
-cd /Users/matanmishali/AntiGravity/AgentRed/agent
+cd agent
 python3 agent_tui.py --host 127.0.0.1 --port 4444 --token changeme \
     --provider local --model llama3.1:8b
 ```
@@ -324,10 +324,10 @@ You can provide high-level task goals to the agent:
 
 ### 3.5 Headless REPL Mode (`agent.py`)
 
-If you are running in a lightweight terminal without Textual support or want to script interactions, use the standard command-line REPL [`agent/agent.py`](file:///Users/matanmishali/AntiGravity/AgentRed/agent/agent.py):
+If you are running in a lightweight terminal without Textual support or want to script interactions, use the standard command-line REPL [`agent/agent.py`](../agent/agent.py):
 
 ```bash
-cd /Users/matanmishali/AntiGravity/AgentRed/agent
+cd agent
 python3 agent.py --provider openrouter --model anthropic/claude-3.5-sonnet
 ```
 - Operates identically to the TUI.
@@ -366,7 +366,7 @@ python3 file_analyzer.py -s ./main.exe
 ---
 
 ### 4.2 Phase 2: Loader Execution, PEB Masquerading & PrivEsc
-Deliver `main.exe` (compiled from [`red.cpp`](file:///Users/matanmishali/AntiGravity/AgentRed/red.cpp)) to the target Windows host:
+Deliver `main.exe` (compiled from [`red.cpp`](../red.cpp)) to the target Windows host:
 
 1. **In-Memory PEB Masquerading**:
    - `main.exe` enumerates running processes and identifies a signed, legitimate process (e.g., `spoolsv.exe`, `explorer.exe`) verified by `WinVerifyTrust`.
@@ -467,15 +467,14 @@ To test the entire stack on macOS or Linux without needing a physical Windows VM
 
 ```bash
 # Terminal 1: Start the mock C2 server with simulated Windows target
-cd /Users/matanmishali/AntiGravity/AgentRed/agent
+cd agent
 python3 tests/mock_c2_server.py
 
 # Terminal 2: Connect with the client
-cd /Users/matanmishali/AntiGravity/AgentRed
 python3 c2core/client.py --host 127.0.0.1 --port 4444 --token labtoken
 
 # Terminal 3: Or connect with the autonomous agent
-cd /Users/matanmishali/AntiGravity/AgentRed/agent
+cd agent
 python3 agent_tui.py --host 127.0.0.1 --port 4444 --token labtoken --dry-run
 ```
 

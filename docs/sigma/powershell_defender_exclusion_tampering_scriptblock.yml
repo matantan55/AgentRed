@@ -1,0 +1,31 @@
+title: Windows Defender Exclusion or Disablement via PowerShell Script Block
+id: d1a8e53f-2b67-4c91-9e04-7f3b2a8c1d5e
+status: experimental
+description: Script-block logging variant — detects PowerShell script blocks containing Add-MpPreference or Set-MpPreference invocations that modify Defender exclusions or disable real-time protection. Catches obfuscated or downloaded payloads that bypass process command-line visibility.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001
+logsource:
+    category: ps_script
+    product: windows
+    definition: Requires PowerShell Script Block Logging (Event ID 4104)
+detection:
+    selection_add_exclusion:
+        ScriptBlockText|contains|all:
+            - 'Add-MpPreference'
+            - '-ExclusionPath'
+            - '-ExclusionProcess'
+            - '-ExclusionExtension'
+    selection_disable_realtime:
+        ScriptBlockText|contains|all:
+            - 'Set-MpPreference'
+            - '-DisableRealtimeMonitoring'
+    condition: selection_add_exclusion or selection_disable_realtime
+falsepositives:
+    - Authorised IT admin scripts or EDR deployment procedures. Validate script origin and signing.
+level: high

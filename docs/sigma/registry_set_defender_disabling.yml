@@ -1,0 +1,30 @@
+title: Windows Defender Disabled via Registry Policy Keys
+id: 9a3f7d1e-4c82-4b0f-ae56-2d1c8e7f3b90
+status: experimental
+description: Detects writes to Windows Defender Group Policy registry keys that disable core antivirus protections. Setting these DWORD values to 1 silently disables AntiSpyware, real-time monitoring, behavior monitoring, IOAV protection, and on-access protection — a common pre-exploitation step in red team and malware campaigns.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-12
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains: '\SOFTWARE\Policies\Microsoft\Windows Defender\'
+        TargetObject|endswith:
+            - '\DisableAntiSpyware'
+            - '\DisableRealtimeMonitoring'
+            - '\DisableBehaviorMonitoring'
+            - '\DisableIOAVProtection'
+            - '\DisableOnAccessProtection'
+    selection_value:
+        Details: 'DWORD (0x00000001)'
+    condition: selection_key and selection_value
+falsepositives:
+    - Intentional GPO-managed Defender policy in environments using a third-party EDR that officially replaces Windows Defender. Validate against approved change management records.
+level: critical

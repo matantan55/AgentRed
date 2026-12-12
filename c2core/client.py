@@ -13,7 +13,6 @@ For educational/lab use only.
 import argparse
 import json
 import queue
-import readline  # noqa: F401 — enables arrow-key history
 import socket
 import ssl
 import sys
@@ -384,15 +383,24 @@ def parse_reg(parts: list[str], client: C2Client):
         return
     action = parts[0]
     if action in ("list_keys", "list_values"):
+        if len(parts) < 3:
+            print(f"Usage: reg {action} <hive> <key_path>")
+            return
         pprint(client.send("registry", {
             "action": action, "hive": parts[1], "key_path": parts[2],
         }))
     elif action == "read":
+        if len(parts) < 3:
+            print(f"Usage: reg {action} <hive> <key_path> [value_name]")
+            return
         pprint(client.send("registry", {
             "action": "read_value", "hive": parts[1],
             "key_path": parts[2], "value_name": parts[3] if len(parts) > 3 else "",
         }))
     elif action == "write":
+        if len(parts) < 4:
+            print(f"Usage: reg {action} <hive> <key_path> <value_name> [value_data] [type]")
+            return
         pprint(client.send("registry", {
             "action": "write_value", "hive": parts[1],
             "key_path": parts[2], "value_name": parts[3] if len(parts) > 3 else "",
@@ -400,15 +408,24 @@ def parse_reg(parts: list[str], client: C2Client):
             "value_type": parts[5] if len(parts) > 5 else "REG_SZ",
         }))
     elif action == "delete_value":
+        if len(parts) < 4:
+            print(f"Usage: reg {action} <hive> <key_path> <value_name>")
+            return
         pprint(client.send("registry", {
             "action": "delete_value", "hive": parts[1],
             "key_path": parts[2], "value_name": parts[3],
         }))
     elif action == "create_key":
+        if len(parts) < 3:
+            print(f"Usage: reg {action} <hive> <key_path>")
+            return
         pprint(client.send("registry", {
             "action": "create_key", "hive": parts[1], "key_path": parts[2],
         }))
     elif action == "delete_key":
+        if len(parts) < 3:
+            print(f"Usage: reg {action} <hive> <key_path>")
+            return
         pprint(client.send("registry", {
             "action": "delete_key", "hive": parts[1], "key_path": parts[2],
         }))
@@ -734,6 +751,7 @@ def parse_defender(parts: list[str], client: C2Client):
 # ──────────────────────────────────────────────────────────────────────
 
 def repl(client: C2Client):
+    import readline  # noqa: F401 — enables arrow-key history
     print(BANNER)
     print(f"  Connected to {client.host}:{client.port}")
     print("  Type 'help' for available commands.\n")

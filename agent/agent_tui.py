@@ -422,7 +422,7 @@ class OperatorApp(App):
             self._line("conn", f"  ⚿ {esc(ev[1])}")
             # Pull any agent_snapshot/agent_joined that landed during the
             # handshake so the header knows the victim immediately.
-            self.bridge._drain_push()
+            self.bridge.submit_task("__events__")
         elif kind == "connerror":
             self._line("error", f"  ⚿ {esc(ev[1])}")
         elif kind == "status":
