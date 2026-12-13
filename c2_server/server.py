@@ -18,6 +18,7 @@ import queue
 import signal
 import socket
 import ssl
+import time
 import sys
 import threading
 from typing import Any
@@ -54,6 +55,8 @@ import importlib.util
 _BOOT_LOCK = threading.Lock()
 _BOOT_PENDING: dict[int, dict] = {}     # victim_id -> {event, operator, facts, auto}
 _BOOT_SEQ = itertools.count(1)
+from collections import deque
+_BOOT_HISTORY: deque = deque(maxlen=50)  # completed check-ins w/ decisions
 BOOT_DECIDE_WINDOW = float(os.environ.get("BOOT_DECIDE_WINDOW", "20"))
 
 
@@ -109,7 +112,15 @@ class BootModule:
                 rows = [{"victim_id": vid, "auto_vector": e.get("auto"),
                          "peer": e.get("peer"), "decided_operator": e.get("operator")}
                         for vid, e in _BOOT_PENDING.items()]
-            return {"status": "ok", "pending": rows}
+            return {"status": "ok", "pending": rows, "history": [
+                {k: v for k, v in r.items() if k != "facts"}
+                for r in list(_BOOT_HISTORY)[:10]]}
+        if action == "history":
+            rows = [dict(r) for r in _BOOT_HISTORY]
+            if not p.get("facts"):
+                for r in rows:
+                    r.pop("facts", None)
+            return {"status": "ok", "history": rows}
         return {"status": "error", "message": f"boot: unknown action {action!r}"}
 
 
@@ -307,6 +318,11 @@ class ClientHandler(threading.Thread):
             vector, source = op, "operator"
         else:
             vector, source = auto, "matrix_auto"
+        _BOOT_HISTORY.appendleft({
+            "victim_id": vid, "peer": entry["peer"], "regime": regime,
+            "auto": auto, "operator": op, "vector": vector, "source": source,
+            "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "facts": facts,
+        })
         self._send({"status": "ok", "vector": vector, "source": source,
                     "victim_id": vid})
 

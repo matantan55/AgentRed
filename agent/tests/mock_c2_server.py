@@ -368,7 +368,7 @@ def client_loop(conn: socket.socket):
                         "message": f"(mock) decision {payload.get('vector')!r} "
                                    f"queued for victim {payload.get('victim_id')}"}
             elif a == "pending":
-                resp = {"status": "ok", "pending": []}
+                resp = {"status": "ok", "pending": [], "history": []}
             else:
                 resp = {"status": "error", "message": f"boot: bad action {a!r}"}
         else:

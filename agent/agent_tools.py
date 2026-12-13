@@ -648,9 +648,11 @@ def t_choose_uac_vector(refresh: bool = True, facts: dict | None = None):
 
 
 @tool("victim_checkins", "List pending victim boot check-ins awaiting a vector "
-      "decision (double-clicked collectors that are inside the decision "
-      "window). Non-destructive — check this when a victim_checkin event "
-      "arrived or you joined mid-window.", {})
+      "decision (double-clicked collectors inside the decision window) AND "
+      "the recent check-in history with each final decision (no facts; ask "
+      "raw boot/history {facts:true} for full facts of a past check-in). "
+      "Non-destructive — use when a victim_checkin event arrived or you "
+      "joined mid-window.", {})
 def t_victim_checkins():
     return _send("boot", {"action": "pending"})
 
