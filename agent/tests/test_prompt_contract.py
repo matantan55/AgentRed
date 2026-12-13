@@ -33,11 +33,12 @@ agent = _load_agent_py()
 import agent_tools    # noqa: E402
 
 RECON_TOOLS = {"reach_probe", "target_onboard", "recon_target",
-               "choose_uac_vector"}
+               "choose_uac_vector", "victim_checkins", "victim_decision"}
 DOCTRINE_NEEDLES = [
     "The recon loop", "reach_probe", "target_onboard", "recon_target",
     "choose_uac_vector", "matrix verdict", "human_required",
     "Administrator Protection", "Bias to action", "once per plan",
+    "victim_checkin", "victim_decision", "double-clicks",
 ]
 
 

@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import queue
+import sys
 import threading
 import time
 import uuid
@@ -547,7 +548,7 @@ def build_cfg(argv: list[str]) -> SimpleNamespace:
 
 
 def main():
-    cfg = build_cfg([])
+    cfg = build_cfg(sys.argv[1:])
     OperatorApp(cfg, initial_task=cfg.task).run()
 
 

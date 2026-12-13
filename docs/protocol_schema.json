@@ -51,7 +51,7 @@
       "properties": {
         "module": {
           "type": "string",
-          "enum": ["activity", "registry", "ssh", "rdp", "notify", "shell", "defender", "recon"],
+          "enum": ["activity", "registry", "ssh", "rdp", "notify", "shell", "defender", "recon", "boot"],
           "description": "Target module subsystem name."
         },
         "where": {
@@ -96,7 +96,7 @@
       "properties": {
         "event": {
           "type": "string",
-          "enum": ["window_focus", "notification_seen", "agent_joined", "agent_left", "agent_snapshot"],
+          "enum": ["window_focus", "notification_seen", "agent_joined", "agent_left", "agent_snapshot", "victim_checkin"],
           "description": "Event category identifier."
         },
         "peer": {

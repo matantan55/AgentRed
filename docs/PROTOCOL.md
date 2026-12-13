@@ -260,6 +260,28 @@ low-noise telemetry look like to EDR?).
 
 ---
 
+### 3.8 Module: `boot` — victim one-click check-in & operator decisions
+
+The victim-side collector exe authenticates with `{"token": t, "role":
+"boot", "facts": {…}}` — recon facts ride IN the auth frame (one round
+trip). The server scores them with the attacker-host matrix
+(`agent/uac_vector_matrix.py`), broadcasts a `victim_checkin` event to every
+operator, and waits `BOOT_DECIDE_WINDOW` seconds (env, default 20) for a
+human/agent decision before falling back to the matrix verdict. The boot
+socket's single reply is the decision: `{"status": "ok", "vector": "…",
+"source": "operator"|"matrix_auto", "victim_id": N}`. The exe executes
+exactly that (`"none"` ⇒ silent abort). Decisions are **never** relayed to
+the target agent — this module is attacker-side by construction.
+
+#### Actions (operator role):
+- **`decide`**: `{"action": "decide", "victim_id": 1, "vector": "ms_settings"}`
+  — vector ∈ `cmstp|slui|ms_settings|direct|none|auto`; `auto` defers to the
+  matrix. Error if the window already closed.
+- **`pending`**: `{"action": "pending"}` → `{"status": "ok", "pending":
+  [{"victim_id": 1, "auto_vector": "ms_settings", "peer": "…", …}]}`
+
+---
+
 ## 4. Push Event Telemetry Protocol
 
 Push events originate from the victim agent and are broadcasted by the server to all authenticated operators without request/response locking.

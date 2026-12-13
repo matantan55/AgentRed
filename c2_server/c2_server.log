@@ -1253,3 +1253,42 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 13:42:26,675 [INFO] New connection from 192.168.64.1:53613
 2026-12-13 13:42:26,675 [WARNING] Auth failure from 192.168.64.1:53613
 2026-12-13 13:42:26,676 [INFO] Disconnected: 192.168.64.1:53613 [role=operator]
+2026-12-13 13:49:48,097 [INFO] Shutting down.
+2026-12-13 14:38:16,100 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 14:38:16,101 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity']
+2026-12-13 14:38:16,101 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 14:43:35,067 [INFO] New connection from 192.168.64.2:53996
+2026-12-13 14:43:35,068 [INFO] Authenticated: 192.168.64.2:53996  role=agent
+2026-12-13 14:49:30,231 [INFO] Shutting down.
+2026-12-13 16:39:53,907 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 16:39:53,907 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity']
+2026-12-13 16:39:53,907 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 17:00:33,258 [INFO] Shutting down.
+2026-12-13 17:13:35,151 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 17:13:35,151 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-13 17:13:35,151 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 17:13:35,152 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 17:13:36,546 [INFO] New connection from 127.0.0.1:54909
+2026-12-13 17:13:36,546 [INFO] Authenticated: 127.0.0.1:54909  role=operator
+2026-12-13 17:13:36,546 [INFO] New connection from 127.0.0.1:54910
+2026-12-13 17:13:36,546 [INFO] Victim check-in #1 from 127.0.0.1:54910 auto=ms_settings (window 6s)
+2026-12-13 17:13:36,546 [INFO] Shutting down.
+2026-12-13 17:23:09,665 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 17:23:09,666 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-13 17:23:09,666 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 17:23:09,666 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 17:23:10,982 [INFO] New connection from 127.0.0.1:55113
+2026-12-13 17:23:10,982 [INFO] Authenticated: 127.0.0.1:55113  role=operator
+2026-12-13 17:23:10,983 [INFO] New connection from 127.0.0.1:55114
+2026-12-13 17:23:10,983 [INFO] Victim check-in #1 from 127.0.0.1:55114 auto=ms_settings (window 6s)
+2026-12-13 17:23:10,991 [INFO] New connection from 127.0.0.1:55115
+2026-12-13 17:23:10,991 [INFO] Disconnected: 127.0.0.1:55115 [role=operator]
+2026-12-13 17:23:10,991 [INFO] New connection from 127.0.0.1:55116
+2026-12-13 17:23:10,991 [INFO] Authenticated: 127.0.0.1:55116  role=operator
+2026-12-13 17:23:10,991 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:55116
+2026-12-13 17:23:10,991 [INFO] Operator decision: victim 1 -> cmstp
+2026-12-13 17:23:10,992 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:55116
+2026-12-13 17:23:10,992 [INFO] Dispatch module='boot' action='pending' (server-side decision plane) by 127.0.0.1:55116
+2026-12-13 17:23:10,992 [INFO] New connection from 127.0.0.1:55117
+2026-12-13 17:23:10,992 [INFO] Victim check-in #2 from 127.0.0.1:55117 auto=ms_settings (window 6s)
+2026-12-13 17:23:16,993 [INFO] Shutting down.

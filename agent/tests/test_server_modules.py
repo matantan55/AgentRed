@@ -284,5 +284,54 @@ class TestRegistryModuleWindows(unittest.TestCase):
         self.assertIn(result.get("status"), ("error", "ok"))  # won't silently lie
 
 
+class TestBootDecisionPlane(unittest.TestCase):
+    """Boot module = attacker-side decision plane for victim double-clicks."""
+
+    def setUp(self):
+        from c2_server import server
+        self.server = server
+
+    def test_matrix_loaded_for_auto_fallback(self):
+        self.assertIsNotNone(self.server._UVM,
+                             "attacker-host matrix must load (auto fallback)")
+
+    def test_matrix_auto_verdict_on_win11_fixture(self):
+        import sys as _s, os as _o
+        _s.path.insert(0, _o.path.join(_o.path.dirname(__file__), ".."))
+        from test_uac_matrix import facts
+        assert self.server._UVM is not None
+        res = self.server._UVM.assess(facts())
+        self.assertEqual(res["verdict"]["vector"], "ms_settings")
+
+    def test_decide_unknown_victim_id_errors(self):
+        r = self.server.BootModule().handle(
+            {"action": "decide", "victim_id": 99999, "vector": "cmstp"})
+        self.assertEqual(r["status"], "error")
+
+    def test_decide_bad_vector_errors(self):
+        r = self.server.BootModule().handle(
+            {"action": "decide", "victim_id": 1, "vector": "powershell"})
+        self.assertEqual(r["status"], "error")
+
+    def test_decide_sets_operator_and_signals_event(self):
+        import threading
+        ev = threading.Event()
+        ent = {"event": ev, "operator": None, "facts": {}, "auto": "cmstp",
+               "peer": "test"}
+        vid = 987654
+        self.server._BOOT_PENDING[vid] = ent
+        try:
+            r = self.server.BootModule().handle(
+                {"action": "decide", "victim_id": vid, "vector": "slui"})
+            self.assertEqual(r["status"], "ok")
+            self.assertTrue(ev.is_set())
+            self.assertEqual(ent["operator"], "slui")
+            p = self.server.BootModule().handle({"action": "pending"})
+            self.assertEqual(p["status"], "ok")
+            self.assertIn(vid, [row["victim_id"] for row in p["pending"]])
+        finally:
+            self.server._BOOT_PENDING.pop(vid, None)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -468,6 +468,36 @@ blue-side sigma rules: `winrm_remote_shell_wsmprovhost_parent.yml`,
 
 Full research + noise sources: `files/connection_transport_research.md`.
 
+## 4.6 The One-Double-Click Victim Flow (`boot`)
+
+The victim's entire job is **double-clicking one file** — no terminal, no
+arguments, nothing to remember. What that click runs:
+
+```
+victim double-clicks s.exe
+   └─ collects recon facts (build, UAC policy, token, console, AV, Admin-Protection)
+   └─ authenticates to the C2 with role="boot", facts inside the auth frame   ──┐
+                                                                                ▼
+        server (attacker host) ──► victim_checkin event ──► SENTINEL / operator
+             (scores facts with agent/uac_vector_matrix.py; ~20 s decision window)
+        ◄── decision {vector, source} on the same socket ───────────────────────┘
+   └─ exe installs EXACTLY the chosen vector; "none" = silent no-op
+```
+
+* **Who decides:** the operator agent — see the `victim_checkin` event, score
+  the (already-attached) facts with `choose_uac_vector`, answer with
+  `victim_decision` in time. No answer in the window ⇒ the *attacker-host*
+  matrix auto-decides (`BOOT_DECIDE_WINDOW` env, default 20 s). The implant
+  contains **zero** decision logic (degrades to local auto-pick only if the
+  C2 is unreachable — a documented offline fallback).
+* **Verify from the operator side:** `victim_checkins` lists anything pending;
+  the server log records `Victim check-in #N … auto=… (window …)`.
+* **Escape hatch (operators/testing only):** `standalone.exe /install vector=X`
+  still exists; it is not part of the victim experience.
+
+Protocol: PROTOCOL.md §3.8 (`boot` module, `victim_checkin` event);
+decision-plane e2e: `agent/tests/manual_boot_e2e.py`.
+
 ## 5. Operational OPSEC & Noise Profile Matrix
 
 Every offensive operation generates varying levels of endpoint telemetry. Use this matrix to assess detection risks during adversary emulation:

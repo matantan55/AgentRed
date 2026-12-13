@@ -1,0 +1,112 @@
+"""Manual e2e #4: the VICTIM ONE-CLICK decision plane against the REAL
+server.py (no Windows needed):
+
+  boot client #1  authenticates with facts  -> operator answers fast
+                                              -> vector=cmstp source=operator
+  boot client #2  authenticates with facts  -> nobody answers
+                                              -> vector=ms_settings source=matrix_auto
+  operator socket sees victim_checkin broadcast + agent_tools victim_decision
+  round-trips through the real dispatch (boot is NEVER relayed to a target).
+
+Run:  .venv/bin/python agent/tests/manual_boot_e2e.py
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = "/Users/matanmishali/AntiGravity/AgentRed"
+sys.path.insert(0, os.path.join(ROOT, "agent"))
+sys.path.insert(0, ROOT)
+from test_uac_matrix import facts  # noqa: E402  (win11 fixture)
+
+PORT = 14501
+TOK = "boottest-e2e"
+
+
+class Lines:
+    """Buffered newline framing over a socket (frames glued into one recv)."""
+
+    def __init__(self, sock, timeout=25):
+        self.s, self.buf = sock, b""
+        self.s.settimeout(timeout)
+
+    def next(self):
+        while b"\n" not in self.buf:
+            c = self.s.recv(4096)
+            if not c:
+                raise EOFError("peer closed")
+            self.buf += c
+        line, self.buf = self.buf.split(b"\n", 1)
+        return json.loads(line.decode())
+
+
+srv = subprocess.Popen(
+    [".venv/bin/python", "c2_server/server.py", "--token", TOK,
+     "--host", "127.0.0.1", "--port", str(PORT)],
+    cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    env={**os.environ, "BOOT_DECIDE_WINDOW": "6", "C2_AUTH_TOKEN": ""})
+try:
+    time.sleep(1.5)
+
+    # ── operator (raw socket so we can watch events AND answer) ──────────
+    op = Lines(socket.create_connection(("127.0.0.1", PORT), timeout=10))
+    op.s.sendall((json.dumps({"token": TOK}) + "\n").encode())
+    print("operator auth:", op.next().get("message"))
+
+    def boot_client():
+        s = socket.create_connection(("127.0.0.1", PORT), timeout=30)
+        s.sendall((json.dumps({"token": TOK, "role": "boot", "facts": facts()})
+                   + "\n").encode())
+        return Lines(s)
+
+    def wait_event(reader, name, limit=8):
+        for _ in range(limit):
+            m = reader.next()
+            if m.get("event") == name:
+                return m
+        raise AssertionError(f"no {name} event seen")
+
+    # boot #1: operator decides cmstp inside the window
+    b1 = boot_client()
+    ev = wait_event(op, "victim_checkin")
+    vid1 = ev["victim_id"]
+    assert ev["auto_vector"] == "ms_settings" and ev["window_s"] == 6.0, ev
+    print("event #1: victim_id", vid1, "auto", ev["auto_vector"],
+          "regime", ev.get("regime"))
+
+    import agent_tools as at
+    at.connect("127.0.0.1", PORT, TOK)
+    d = at.run_tool("victim_decision", {"victim_id": vid1, "vector": "cmstp"},
+                    confirm=True)
+    print("victim_decision tool:", d.get("status"), d.get("message", ""))
+    r1 = b1.next()
+    ok1 = (r1.get("vector") == "cmstp" and r1.get("source") == "operator"
+           and d.get("status") == "ok")
+
+    # closed-window decision must be refused; pending list is live-queryable
+    late = at.run_tool("victim_decision", {"victim_id": vid1, "vector": "none"},
+                       confirm=True)
+    ok_late = late.get("status") == "error"
+    p = at.run_tool("victim_checkins", {})
+    print("victim_checkins:", p.get("status"), len(p.get("pending", [])), "pending")
+
+    # boot #2: nobody answers -> matrix auto-decides after the window
+    b2 = boot_client()
+    ev2 = wait_event(op, "victim_checkin")
+    r2 = b2.next()
+    ok2 = (r2.get("vector") == "ms_settings"
+           and r2.get("source") == "matrix_auto"
+           and ev2["victim_id"] != vid1)
+
+    print("boot#1 decision (operator):", r1)
+    print("boot#2 decision (auto)   :", r2)
+    print("late-decide rejected     :", ok_late)
+    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok_late) else "FAIL")
+    op.s.close()
+    at.disconnect()
+finally:
+    srv.terminate()
+    srv.wait(timeout=5)

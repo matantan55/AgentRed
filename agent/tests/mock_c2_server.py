@@ -360,6 +360,17 @@ def client_loop(conn: socket.socket):
             resp = h_shell(payload)
         elif module == "recon":
             resp = h_recon(payload)
+        elif module == "boot":
+            # decision plane mock: records decides, always accepts
+            a = payload.get("action")
+            if a == "decide":
+                resp = {"status": "ok",
+                        "message": f"(mock) decision {payload.get('vector')!r} "
+                                   f"queued for victim {payload.get('victim_id')}"}
+            elif a == "pending":
+                resp = {"status": "ok", "pending": []}
+            else:
+                resp = {"status": "error", "message": f"boot: bad action {a!r}"}
         else:
             resp = {"status": "error", "message": f"no module {module!r} in mock"}
         send(resp)
