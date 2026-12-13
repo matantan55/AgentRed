@@ -8,12 +8,28 @@ catalog presence.
 
 Run:  .venv/bin/python -m pytest agent/tests/test_prompt_contract.py -q
 """
+import importlib.util
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+AGENT_DIR = os.path.abspath(os.path.join(HERE, ".."))
+sys.path.insert(0, AGENT_DIR)
 
-import agent          # noqa: E402
+
+def _load_agent_py():
+    """agent/ is BOTH a package (repo-root path) and a module dir — a bare
+    `import agent` resolves differently depending on which earlier test
+    mutated sys.path. Load agent.py by explicit path spec: order-proof."""
+    spec = importlib.util.spec_from_file_location(
+        "sentinel_agent_under_test", os.path.join(AGENT_DIR, "agent.py"))
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+agent = _load_agent_py()
 import agent_tools    # noqa: E402
 
 RECON_TOOLS = {"reach_probe", "target_onboard", "recon_target",
