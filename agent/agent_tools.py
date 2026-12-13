@@ -647,8 +647,15 @@ def t_choose_uac_vector(refresh: bool = True, facts: dict | None = None):
 
 
 def _local_standalone() -> str:
-    return os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir,
-                                        "c2_server", "standalone.exe"))
+    """The onboard upload source: repo-root build output first, c2_server/
+    copy as fallback. Never staged automatically (build scripts leave
+    artifacts at root; copying is a human decision)."""
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+    for cand in (os.path.join(root, "standalone.exe"),
+                 os.path.join(root, "c2_server", "standalone.exe")):
+        if os.path.isfile(cand):
+            return cand
+    return os.path.join(root, "standalone.exe")   # error message names it
 
 
 @tool("target_onboard", "Full connect-time recon loop over SSH: connect to a "

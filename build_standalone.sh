@@ -50,10 +50,15 @@ HAS_PH=$(strings standalone.exe | grep -cx "ATTACKER_IP" || true)
 [ "${HAS_PH:-0}" -eq 0 ] || { echo "FATAL: unsubstituted placeholder survived"; exit 1; }
 echo "verified: embedded host = $ATTACKER_IP, no placeholder residue"
 
-# Stage for VM transfer (same convention as the DLL artifacts)
-cp -f standalone.exe c2_server/standalone.exe
-echo "staged: c2_server/standalone.exe"
+# NO auto-staging (user rule 2026-12: artifacts stay where they are built;
+# copy to c2_server/ or VM shares only when explicitly asked).
 
 ls -lh standalone.exe
 echo "=== dependent DLLs (must be Windows system DLLs only) ==="
 x86_64-w64-mingw32-objdump -p standalone.exe | grep "DLL Name:" | sort -u
+
+# gate: no mingw-runtime DLLs in the import table (a clean Windows must not
+# need libwinpthread/libstdc++/libgcc sidecars)
+! x86_64-w64-mingw32-objdump -p standalone.exe | \
+  grep -qiE "libpython|libssl|libcrypto|libwinpthread|libstdc-|libgcc" && echo IMPORTS_OK
+exit 0
