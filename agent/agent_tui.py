@@ -63,6 +63,7 @@ class Bridge(threading.Thread):
         self.inbox: queue.Queue[str | None] = queue.Queue()
         self.stop = threading.Event()
         self._pending_confirm: dict[str, tuple[threading.Event, dict]] = {}
+        self._seen_push: set = set()      # dedupe across idle event-polls
         self.messages: list[dict] = []
         if not cfg.dry_run:
             self.messages.append({"role": "system",
@@ -160,6 +161,18 @@ class Bridge(threading.Thread):
         except Exception:
             return
         for e in ev.get("events", []):
+            # The events tool returns the WHOLE buffer; poll-as-you-go needs
+            # idempotent rendering: dedupe by seq (pushes) or fingerprint
+            # (lifecycle broadcasts without seq).
+            seq = e.get("seq")
+            key = seq if seq is not None else json.dumps(
+                e, sort_keys=True, default=str)[:200]
+            if key in self._seen_push:
+                continue
+            self._seen_push.add(key)
+            if len(self._seen_push) > 512:      # bounded, FIFO-ish
+                self._seen_push.clear()
+                self._seen_push.add(key)
             self.emit(("push", e))
 
     # -- task loops (mirror of agent.py, event-driven) -------------------
@@ -324,8 +337,16 @@ class OperatorApp(App):
         self.bridge.start()
         self.query_one(Input).focus()
         self.set_interval(0.12, self._drain_queue)
+        # Idle push-poller: a victim double-click (victim_checkin) must land
+        # on the operator screen inside its decision window even while the
+        # console sits unused. Never interrupts a pending confirmation.
+        self.set_interval(3.0, self._poll_push)
         if self.initial_task:
             self._handle_user_line(self.initial_task)
+
+    def _poll_push(self) -> None:
+        if not self.bridge._pending_confirm:
+            self.bridge.submit_task("__events__")
 
     # -- victim identity ----------------------------------------------------
     def _victim_line(self) -> str:
@@ -403,6 +424,16 @@ class OperatorApp(App):
                 self._refresh_meta()
                 self._line("push", f"  📴 agent left "
                                    f"({esc(str(e.get('peer', '?')))}).")
+            elif et == "victim_checkin":
+                # The one-double-click alert: an operator must see the
+                # decision window; silence is NOT an option while watching.
+                self._line("push",
+                           f"  🚨 [b]VICTIM CHECK-IN #{esc(str(e.get('victim_id')))}[/b]"
+                           f" from [b]{esc(str(e.get('peer')))}[/b] — regime "
+                           f"{esc(str(e.get('regime')))}, matrix auto: "
+                           f"[b]{esc(str(e.get('auto_vector')))}[/b] — decide in "
+                           f"{e.get('window_s')}s: choose_uac_vector(facts=…) → "
+                           f"victim_decision(victim_id, vector)")
             elif et == "agent_snapshot":
                 peers = e.get("peers") or []
                 v = str(peers[0]) if peers else None

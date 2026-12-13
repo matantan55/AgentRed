@@ -1292,3 +1292,21 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 17:23:10,992 [INFO] New connection from 127.0.0.1:55117
 2026-12-13 17:23:10,992 [INFO] Victim check-in #2 from 127.0.0.1:55117 auto=ms_settings (window 6s)
 2026-12-13 17:23:16,993 [INFO] Shutting down.
+2026-12-13 17:35:19,920 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 17:35:19,921 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 17:35:19,921 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 17:35:19,921 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 17:44:20,402 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 17:44:20,403 [WARNING] C2 server (NO TLS) on 127.0.0.1:14502 — use --certfile/--keyfile in production!
+2026-12-13 17:44:20,403 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 17:44:20,403 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 17:44:21,569 [INFO] New connection from 127.0.0.1:55699
+2026-12-13 17:44:21,570 [INFO] New connection from 127.0.0.1:55700
+2026-12-13 17:44:21,570 [INFO] Disconnected: 127.0.0.1:55699 [role=operator]
+2026-12-13 17:44:21,570 [INFO] Authenticated: 127.0.0.1:55700  role=operator
+2026-12-13 17:44:21,820 [INFO] New connection from 127.0.0.1:55701
+2026-12-13 17:44:21,821 [INFO] Victim check-in #1 from 127.0.0.1:55701 auto=ms_settings (window 30s)
+2026-12-13 17:44:32,835 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:55700
+2026-12-13 17:44:32,835 [INFO] Operator decision: victim 1 -> ms_settings
+2026-12-13 17:44:32,835 [INFO] Disconnected: 127.0.0.1:55701 [role=boot]
+2026-12-13 17:44:32,839 [INFO] Shutting down.
