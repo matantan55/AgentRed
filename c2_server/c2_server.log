@@ -1244,3 +1244,12 @@ psutil.AccessDenied: (pid=41090)
 2026-10-30 15:40:14,889 [INFO] Disconnected: 127.0.0.1:50004 [role=operator]
 2026-10-30 15:40:29,606 [INFO] Connection closed by 192.168.1.24:50359
 2026-10-30 15:40:29,607 [INFO] Disconnected: 192.168.1.24:50359 [role=agent]
+2026-12-13 13:39:21,837 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 13:39:21,837 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity']
+2026-12-13 13:39:21,837 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 13:42:26,671 [INFO] New connection from 192.168.64.1:53612
+2026-12-13 13:42:26,672 [INFO] Authenticated: 192.168.64.1:53612  role=operator
+2026-12-13 13:42:26,672 [INFO] Disconnected: 192.168.64.1:53612 [role=operator]
+2026-12-13 13:42:26,675 [INFO] New connection from 192.168.64.1:53613
+2026-12-13 13:42:26,675 [WARNING] Auth failure from 192.168.64.1:53613
+2026-12-13 13:42:26,676 [INFO] Disconnected: 192.168.64.1:53613 [role=operator]
