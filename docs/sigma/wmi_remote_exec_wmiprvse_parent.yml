@@ -1,0 +1,33 @@
+title: WMI Remote Process Creation - WmiPrvSE Parent
+id: b8e2d3f4-1f5c-4b6d-8e7f-2a3b4c5d6e72
+status: stable
+description: >
+  Detects cmd/shell children of WmiPrvSE.exe, the textbook wmiexec
+  fingerprint (Win32_Process.Create over DCOM). Notably produces NO
+  7045/5145 service-or-share alerts, so service-centric SIEM content is
+  blind to it — this rule closes that gap.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+author: AgentRed lab (blue pairing)
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 1
+    ParentImage|endswith: '\WmiPrvSE.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+  condition: selection
+falsepositives:
+  - SCCM / monitoring agents launching maintenance scripts via WMI
+level: high
+tags:
+  - attack.t1047
+  - attack.lateral_movement

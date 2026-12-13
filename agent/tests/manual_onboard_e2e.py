@@ -20,18 +20,24 @@ try:
     time.sleep(1.2)
     import agent_tools as at
     at.connect("127.0.0.1", 4444, "labtoken")
+    # transport pinned: reach_probe now opens real sockets; the ladder in
+    # auto mode would depend on whatever the operator box happens to listen
+    # on. Explicit ssh = deterministic proof of the relay path.
     r = at.run_tool("target_onboard",
                     {"host": "192.168.1.24", "username": "lab",
-                     "password": "lab-only", "vector": "auto"}, confirm=True)
+                     "password": "lab-only", "vector": "auto",
+                     "transport": "ssh"}, confirm=True)
     st = r.get("steps", {})
     mx = st.get("matrix", {})
     inst = st.get("install", {})
-    print("STATUS:", r.get("status"), "| stage:", r.get("stage", "-"))
+    print("STATUS:", r.get("status"), "| transport:", r.get("transport_used"),
+          "| probe:", st.get("probe", {}).get("open"))
     print("MATRIX:", mx.get("regime"), "->", mx.get("verdict"),
           "| options:", mx.get("options"))
     print("INSTALL:", inst.get("vector"), "exit", inst.get("exit_code"),
           "|", inst.get("stdout", "")[:70])
-    ok = (r.get("status") == "ok" and mx.get("verdict") == "ms_settings"
+    ok = (r.get("status") == "ok" and r.get("transport_used") == "ssh"
+          and mx.get("verdict") == "ms_settings"
           and inst.get("exit_code") == 0 and inst.get("vector") == "ms_settings")
     print("ONBOARD_E2E:", "PASS" if ok else "FAIL")
 finally:

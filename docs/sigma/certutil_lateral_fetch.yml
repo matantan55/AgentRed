@@ -1,0 +1,29 @@
+title: Certutil Lateral Fetch of Executable
+id: c9f3e4a5-2a6d-4c7e-9f8a-3b4c5d6e7f83
+status: experimental
+description: >
+  Detects certutil used as a downloader (-urlcache -f <http> <file>) — the
+  signature of share-free "pull-channel" staging when the operator box hosts
+  the file and the victim fetches it (our transports.py pull_put, and every
+  red team since ~2019). Windows Event 4688 with the same cmdline is the
+  no-Sysmon variant.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: AgentRed lab (blue pairing)
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 1
+    Image|endswith: '\certutil.exe'
+    CommandLine|contains|all:
+      - '-urlcache'
+      - 'http'
+  condition: selection
+falsepositives:
+  - Admin scripts pulling CRLs/tools over HTTP (rare; profile by host)
+level: high
+tags:
+  - attack.t1105
+  - attack.ingress_tool_transfer

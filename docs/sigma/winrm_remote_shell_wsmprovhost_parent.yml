@@ -1,0 +1,29 @@
+title: Remote Shell Parented by WinRM wsmprovhost
+id: a7f1c2d3-0e4b-4a5c-9d6e-1f2a3b4c5d61
+status: experimental
+description: >
+  Detects command/script processes spawned by wsmprovhost.exe — the host
+  process of inbound PowerShell Remoting / WinRM shells. Legitimate IT uses
+  it too; alert on source accounts that do not normally remote-shell this
+  host (our lab's T2 transport is exactly this fingerprint).
+references:
+  - https://attack.mitre.org/techniques/T1021/006/
+author: AgentRed lab (blue pairing)
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 1
+    ParentImage|endswith: '\wsmprovhost.exe'
+  filter_harmless:
+    Image|endswith:
+      - '\conhost.exe'
+      - '\csrss.exe'
+  condition: selection and not filter_harmless
+falsepositives:
+  - Scheduled IT automation via Invoke-Command / Enter-PSSession
+level: medium
+tags:
+  - attack.t1021.006
+  - attack.lateral_movement

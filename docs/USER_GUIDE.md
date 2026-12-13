@@ -442,6 +442,32 @@ What `/remove` automatically executes:
 
 ---
 
+## 4.5 The Connection Ladder (recon starts at *connecting*)
+
+`target_onboard` automates the full loop: **probe → connect → stage →
+`/recon` → matrix → `/install vector=X`**. Every transport must provide just
+two primitives — `run(cmd)` and `put(file)` — plus the free pre-step:
+
+| rung | port | Win11 default | noise on victim | when the ladder picks it |
+|---|---|---|---|---|
+| `reach_probe` | — | — | ~none (TCP banners only) | always first; no creds |
+| `ssh` | 22 | optional feature, **off** | quietest (type-10 logon) | 22 open + creds |
+| `winrm` | 5985 | **no listener** on clients | WinRM op-log 91, `wsmprovhost` parent | WSMan banner proven |
+| `wmi` | 135+445 | **on** | `WmiPrvSE` parent (no 7045/5145!) | the always-there path |
+| `smb` | 445 | on, 24H2: signing req, guest dead | ADMIN$ temp-file churn | fallback exec |
+| `psexec` | 445 | — | **7045 PSEXESVC — the loudest lateral signal that exists** | never auto; explicit teaching example only |
+
+Two rules baked into the tooling: **one primitive per host** (multi-primitive
+bursts inside a minute is the ransomware-spread correlation signature), and
+if the file share is LTAP-gated (default with remote admin tokens), `put()`
+transparently falls back to the **pull-channel**: the operator serves the
+artifact on one HTTP port and the *exec* channel fetches it with `certutil`
+into `%USERPROFILE%` — staging needs no admin share at all. The matching
+blue-side sigma rules: `winrm_remote_shell_wsmprovhost_parent.yml`,
+`wmi_remote_exec_wmiprvse_parent.yml`, `certutil_lateral_fetch.yml`.
+
+Full research + noise sources: `files/connection_transport_research.md`.
+
 ## 5. Operational OPSEC & Noise Profile Matrix
 
 Every offensive operation generates varying levels of endpoint telemetry. Use this matrix to assess detection risks during adversary emulation:
