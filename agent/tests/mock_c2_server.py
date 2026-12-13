@@ -127,10 +127,27 @@ def h_ssh(p: dict):
                 "message": f"connected to {p.get('username')}@{p.get('host')}:{p.get('port')}"}
     if a == "exec":
         cmd = p.get("command", "")
+        low = cmd.lower()
+        if "/recon" in low:
+            return {"status": "ok",
+                    "stdout": json.dumps(h_recon({"action": "collect"})),
+                    "stderr": "", "exit_code": 0}
+        if "/install" in low:
+            vec = ("ms_settings" if "ms_settings" in low else
+                   "cmstp" if "cmstp" in low else
+                   "slui" if "slui" in low else "auto")
+            return {"status": "ok",
+                    "stdout": f"[install] vector: {vec} — VERIFIED High-IL proof (mock)",
+                    "stderr": "", "exit_code": 0}
         out = {"whoami": "lab-vm-04\\matan", "hostname": "LAB-VM-04",
                "ver": "Microsoft Windows [Version 10.0.22631.5550]"}.get(cmd.strip(),
                f"(mock ssh exec output for: {cmd})")
         return {"status": "ok", "stdout": out, "stderr": "", "exit_code": 0}
+    if a == "upload":
+        import os as _os
+        lp = str(p.get("local_path", ""))
+        size = _os.path.getsize(lp) if _os.path.isfile(lp) else 1_100_000
+        return {"status": "ok", "remote_path": p.get("remote_path"), "bytes": size}
     if a == "list":
         return {"status": "ok", "sessions": []}
     if a == "disconnect":

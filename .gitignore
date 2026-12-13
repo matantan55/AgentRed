@@ -12,3 +12,5 @@ exe/
 *.pyd
 __pycache__/
 /standalone.exe
+/c2_server/standalone.exe
+/c2_server/*.dll
