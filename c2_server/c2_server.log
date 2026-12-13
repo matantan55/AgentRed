@@ -1481,3 +1481,17 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 20:07:02,332 [INFO] Dispatch module='activity' action='system_stats' (server-side, offline fallback) by 127.0.0.1:57339
 2026-12-13 20:07:04,345 [INFO] Dispatch module='activity' action='top_cpu' (server-side, offline fallback) by 127.0.0.1:57339
 2026-12-13 20:07:04,877 [INFO] Disconnected: 127.0.0.1:57339 [role=operator]
+2026-12-13 20:09:37,145 [INFO] New connection from 127.0.0.1:57405
+2026-12-13 20:09:37,146 [INFO] Disconnected: 127.0.0.1:57405 [role=operator]
+2026-12-13 20:09:37,147 [INFO] New connection from 127.0.0.1:57406
+2026-12-13 20:09:37,147 [INFO] Authenticated: 127.0.0.1:57406  role=operator
+2026-12-13 20:09:41,611 [INFO] New connection from 192.168.64.3:62621
+2026-12-13 20:09:41,612 [INFO] Victim check-in #2 from 192.168.64.3:62621 auto=standard (window 20s)
+2026-12-13 20:10:01,618 [INFO] Decision sent: victim 2 -> standard (matrix_auto)
+2026-12-13 20:10:01,629 [INFO] Disconnected: 192.168.64.3:62621 [role=boot]
+2026-12-13 20:10:02,038 [INFO] New connection from 192.168.64.3:62636
+2026-12-13 20:10:02,043 [INFO] victim_installed: 192.168.64.3:62636 vector=standard
+2026-12-13 20:10:02,043 [INFO] Authenticated: 192.168.64.3:62636  role=agent
+2026-12-13 20:10:52,061 [INFO] Relay module='activity' action='top_cpu' → agent
+2026-12-13 20:10:53,921 [INFO] Relay module='activity' action='processes' → agent
+2026-12-13 20:14:27,318 [INFO] Relay module='shell' action='start' → agent

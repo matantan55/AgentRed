@@ -508,12 +508,20 @@ static int sa_mode_install(const std::string& vector_req) {
         how = "UNKNOWN VECTOR '" + vec + "'"; err = "use auto|cmstp|slui|ms_settings";
     }
 
+    std::string proof;
+    if (vec == "standard")
+        proof = "not attempted — user-rights foothold by design (Medium token)";
+    else if (vec == "direct")
+        proof = ok ? "already had the rights (no bypass needed)" : "FAILED — " + err;
+    else
+        proof = ok ? "VERIFIED High-IL proof" : "FAILED — " + err;
+
     sa_out("install",
            "vector:   " + how + "\n"
            "staged:   " + sa_app_exe() + "\n"
            "run key:  " + (runkey ? "HKCU\\...\\Run\\AgentRedLab (Medium on next login)"
                                   : "FAILED") + "\n"
-           "elevate:  " + (ok ? "VERIFIED High-IL proof" : "FAILED — " + err));
+           "elevate:  " + proof);
     return ok ? 0 : 1;
 }
 
