@@ -117,6 +117,10 @@ class C2Client:
         else:
             self._sock = raw
         self._sock.connect((self.host, self.port))
+        try:                       # detect truly-dead peers while idle
+            raw.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        except OSError:
+            pass
 
         # Start background receiver immediately after connecting
         self._recv_thread = threading.Thread(
@@ -167,7 +171,9 @@ class C2Client:
                     else:
                         # ── Response to a command ─────────────────────
                         self._resp_q.put(data)
-            except (OSError, socket.timeout):
+            except socket.timeout:
+                continue   # idle recv tick (60 s) — the link is FINE
+            except OSError:
                 break
         self._alive = False
         # Unblock any waiting send_recv

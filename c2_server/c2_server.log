@@ -1447,3 +1447,37 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 19:58:48,999 [INFO] Disconnected: 127.0.0.1:57158 [role=operator]
 2026-12-13 19:58:49,000 [INFO] Shutting down.
 2026-12-13 19:59:09,103 [INFO] Shutting down.
+2026-12-13 19:59:14,448 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 19:59:14,449 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 19:59:14,449 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 19:59:14,449 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 20:01:37,612 [INFO] New connection from 127.0.0.1:57233
+2026-12-13 20:01:37,613 [INFO] New connection from 127.0.0.1:57234
+2026-12-13 20:01:37,613 [INFO] Disconnected: 127.0.0.1:57233 [role=operator]
+2026-12-13 20:01:37,613 [INFO] Authenticated: 127.0.0.1:57234  role=operator
+2026-12-13 20:01:42,937 [INFO] New connection from 192.168.64.3:58468
+2026-12-13 20:01:42,938 [INFO] Victim check-in #1 from 192.168.64.3:58468 auto=none (window 20s)
+2026-12-13 20:02:02,941 [INFO] Decision sent: victim 1 -> none (matrix_auto)
+2026-12-13 20:02:02,943 [INFO] Disconnected: 192.168.64.3:58468 [role=boot]
+2026-12-13 20:03:07,250 [INFO] New connection from 127.0.0.1:57253
+2026-12-13 20:03:07,250 [INFO] New connection from 127.0.0.1:57254
+2026-12-13 20:03:07,250 [INFO] Disconnected: 127.0.0.1:57253 [role=operator]
+2026-12-13 20:03:07,250 [INFO] Authenticated: 127.0.0.1:57254  role=operator
+2026-12-13 20:03:07,255 [INFO] Connection closed by 127.0.0.1:57254
+2026-12-13 20:03:07,256 [INFO] Disconnected: 127.0.0.1:57254 [role=operator]
+2026-12-13 20:03:07,543 [INFO] Dispatch module='activity' action='top_cpu' (server-side, offline fallback) by 127.0.0.1:57234
+2026-12-13 20:03:09,384 [INFO] Dispatch module='activity' action='system_stats' (server-side, offline fallback) by 127.0.0.1:57234
+2026-12-13 20:03:18,323 [INFO] New connection from 127.0.0.1:57262
+2026-12-13 20:03:18,323 [INFO] Disconnected: 127.0.0.1:57262 [role=operator]
+2026-12-13 20:03:18,323 [INFO] New connection from 127.0.0.1:57263
+2026-12-13 20:03:18,323 [INFO] Authenticated: 127.0.0.1:57263  role=operator
+2026-12-13 20:03:18,323 [INFO] Dispatch module='boot' action='history' (server-side decision plane) by 127.0.0.1:57263
+2026-12-13 20:03:18,324 [INFO] Disconnected: 127.0.0.1:57263 [role=operator]
+2026-12-13 20:03:41,709 [INFO] Dispatch module='activity' action='processes' (server-side, offline fallback) by 127.0.0.1:57234
+2026-12-13 20:05:47,326 [INFO] New connection from 127.0.0.1:57339
+2026-12-13 20:05:47,327 [INFO] Authenticated: 127.0.0.1:57339  role=operator
+2026-12-13 20:06:57,343 [INFO] Connection closed by 127.0.0.1:57234
+2026-12-13 20:06:57,343 [INFO] Disconnected: 127.0.0.1:57234 [role=operator]
+2026-12-13 20:07:02,332 [INFO] Dispatch module='activity' action='system_stats' (server-side, offline fallback) by 127.0.0.1:57339
+2026-12-13 20:07:04,345 [INFO] Dispatch module='activity' action='top_cpu' (server-side, offline fallback) by 127.0.0.1:57339
+2026-12-13 20:07:04,877 [INFO] Disconnected: 127.0.0.1:57339 [role=operator]
