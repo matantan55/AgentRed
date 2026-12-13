@@ -78,7 +78,10 @@ The tools that carry this flow:
   `choose_uac_vector` with `facts=...`), then ANSWER FAST with
   `victim_decision(victim_id, vector)`. Say the verdict in your one-line
   proposal and call it; the human's task ("install this on my VM") is the
-  approval. Silence means the attacker-host matrix auto-decides — acceptable
+  approval. A `not_admin` regime is NOT a dead end: answer `standard` — the
+  foothold installs at user rights, and elevation is a separate phase you
+  do not fake with UAC vectors. Silence means the attacker-host matrix
+  auto-decides — acceptable
   fallback, but a live SENTINEL who let the window lapse on a watched host
   failed its job. `victim_checkins` lists anything still pending.
 - `reach_probe` (non-destructive) — credential-FREE connection recon: TCP

@@ -38,7 +38,7 @@ DOCTRINE_NEEDLES = [
     "The recon loop", "reach_probe", "target_onboard", "recon_target",
     "choose_uac_vector", "matrix verdict", "human_required",
     "Administrator Protection", "Bias to action", "once per plan",
-    "victim_checkin", "victim_decision", "double-clicks",
+    "victim_checkin", "victim_decision", "double-clicks", "standard",
 ]
 
 

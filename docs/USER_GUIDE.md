@@ -481,7 +481,9 @@ victim double-clicks s.exe
         server (attacker host) ──► victim_checkin event ──► SENTINEL / operator
              (scores facts with agent/uac_vector_matrix.py; ~20 s decision window)
         ◄── decision {vector, source} on the same socket ───────────────────────┘
-   └─ exe installs EXACTLY the chosen vector; "none" = silent no-op
+   └─ exe installs EXACTLY the chosen vector; "none" = silent no-op;
+      a not_admin victim auto-maps to "standard" (foothold at user rights,
+      no elevation attempted — elevation is a separate course phase)
 ```
 
 * **Who decides:** the operator agent — see the `victim_checkin` event, score

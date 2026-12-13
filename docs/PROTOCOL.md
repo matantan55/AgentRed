@@ -278,8 +278,10 @@ the target agent — this module is attacker-side by construction.
 
 #### Actions (operator role):
 - **`decide`**: `{"action": "decide", "victim_id": 1, "vector": "ms_settings"}`
-  — vector ∈ `cmstp|slui|ms_settings|direct|none|auto`; `auto` defers to the
-  matrix. Error if the window already closed.
+  — vector ∈ `cmstp|slui|ms_settings|direct|standard|none|auto`; `auto` defers to the
+  matrix; `standard` installs at user rights (no elevation) — the mapped
+  auto-decision for a `not_admin` regime (a standard victim still gets a
+  foothold). Error if the window already closed.
 - **`pending`**: `{"action": "pending"}` → `{"status": "ok", "pending":
   [{"victim_id": 1, "auto_vector": "ms_settings", "peer": "…", …}]}`
 

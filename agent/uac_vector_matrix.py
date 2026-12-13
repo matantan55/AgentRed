@@ -102,7 +102,8 @@ def assess(facts: dict) -> dict:
         out["regime"] = "not_admin"
         out["notes"].append("User is NOT in local Administrators: all three vectors hard-fail. "
                             "UAC bypass elevates EXISTING admin rights — it cannot create them. "
-                            "Different phase of the course (credential access) applies.")
+                            "Decision plane: deliver a foothold anyway with vector=standard "
+                            "(agent + persistence at user rights; elevation is a separate phase).")
         return out
     etype = _n(who.get("elevation_type"), 0)      # 1=Full 2=Limited 3=Default
     if elevated or etype == 1:

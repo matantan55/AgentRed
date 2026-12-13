@@ -1374,3 +1374,31 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 17:56:54,831 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
 2026-12-13 17:56:54,831 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
 2026-12-13 17:56:54,831 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 18:48:40,147 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 18:48:40,147 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-13 18:48:40,147 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 18:48:40,147 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 18:48:41,547 [INFO] New connection from 127.0.0.1:56520
+2026-12-13 18:48:41,547 [INFO] Authenticated: 127.0.0.1:56520  role=operator
+2026-12-13 18:48:41,547 [INFO] New connection from 127.0.0.1:56521
+2026-12-13 18:48:41,548 [INFO] Victim check-in #1 from 127.0.0.1:56521 auto=ms_settings (window 6s)
+2026-12-13 18:48:41,554 [INFO] New connection from 127.0.0.1:56522
+2026-12-13 18:48:41,554 [INFO] Disconnected: 127.0.0.1:56522 [role=operator]
+2026-12-13 18:48:41,554 [INFO] New connection from 127.0.0.1:56523
+2026-12-13 18:48:41,554 [INFO] Authenticated: 127.0.0.1:56523  role=operator
+2026-12-13 18:48:41,555 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:56523
+2026-12-13 18:48:41,555 [INFO] Operator decision: victim 1 -> cmstp
+2026-12-13 18:48:41,555 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:56523
+2026-12-13 18:48:41,555 [INFO] Dispatch module='boot' action='pending' (server-side decision plane) by 127.0.0.1:56523
+2026-12-13 18:48:41,556 [INFO] New connection from 127.0.0.1:56524
+2026-12-13 18:48:41,556 [INFO] Victim check-in #2 from 127.0.0.1:56524 auto=ms_settings (window 6s)
+2026-12-13 18:48:47,557 [INFO] New connection from 127.0.0.1:56525
+2026-12-13 18:48:47,558 [INFO] Victim check-in #3 from 127.0.0.1:56525 auto=standard (window 6s)
+2026-12-13 18:48:53,563 [INFO] Disconnected: 127.0.0.1:56520 [role=operator]
+2026-12-13 18:48:53,563 [INFO] Shutting down.
+2026-12-13 18:48:53,563 [INFO] Disconnected: 127.0.0.1:56523 [role=operator]
+2026-12-13 18:49:05,719 [INFO] Shutting down.
+2026-12-13 18:49:12,030 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 18:49:12,031 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 18:49:12,031 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 18:49:12,031 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)

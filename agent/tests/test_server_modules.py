@@ -313,6 +313,21 @@ class TestBootDecisionPlane(unittest.TestCase):
             {"action": "decide", "victim_id": 1, "vector": "powershell"})
         self.assertEqual(r["status"], "error")
 
+    def test_standard_is_a_valid_decision(self):
+        # non-admin victims: the foothold decision (user rights, no elevation)
+        import threading
+        ev = threading.Event()
+        vid = 987653
+        self.server._BOOT_PENDING[vid] = {"event": ev, "operator": None,
+                                         "facts": {}, "auto": "standard",
+                                         "peer": "t"}
+        try:
+            r = self.server.BootModule().handle(
+                {"action": "decide", "victim_id": vid, "vector": "standard"})
+            self.assertEqual(r["status"], "ok")
+        finally:
+            self.server._BOOT_PENDING.pop(vid, None)
+
     def test_decide_sets_operator_and_signals_event(self):
         import threading
         ev = threading.Event()

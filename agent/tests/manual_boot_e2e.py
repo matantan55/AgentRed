@@ -56,10 +56,10 @@ try:
     op.s.sendall((json.dumps({"token": TOK}) + "\n").encode())
     print("operator auth:", op.next().get("message"))
 
-    def boot_client():
+    def boot_client(f=None):
         s = socket.create_connection(("127.0.0.1", PORT), timeout=30)
-        s.sendall((json.dumps({"token": TOK, "role": "boot", "facts": facts()})
-                   + "\n").encode())
+        s.sendall((json.dumps({"token": TOK, "role": "boot",
+                               "facts": f or facts()}) + "\n").encode())
         return Lines(s)
 
     def wait_event(reader, name, limit=8):
@@ -101,10 +101,20 @@ try:
            and r2.get("source") == "matrix_auto"
            and ev2["victim_id"] != vid1)
 
+    # boot #3: STANDARD user with the device #1 elevation TRAP facts
+    # (TokenElevated=true but not in Administrators) -> not_admin regime,
+    # policy-mapped auto decision "standard": foothold at user rights.
+    b3 = boot_client(facts(elevated=True, admins=False, elevation_type=3))
+    ev3 = wait_event(op, "victim_checkin")
+    r3 = b3.next()
+    ok3 = (ev3["regime"] == "not_admin" and r3.get("vector") == "standard"
+           and r3.get("source") == "matrix_auto")
+
     print("boot#1 decision (operator):", r1)
     print("boot#2 decision (auto)   :", r2)
+    print("boot#3 decision (std-user):", r3, "regime", ev3["regime"])
     print("late-decide rejected     :", ok_late)
-    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok_late) else "FAIL")
+    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok_late and ok3) else "FAIL")
     op.s.close()
     at.disconnect()
 finally:
