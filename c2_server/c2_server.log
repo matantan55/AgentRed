@@ -1402,3 +1402,48 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 18:49:12,031 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
 2026-12-13 18:49:12,031 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
 2026-12-13 18:49:12,031 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 18:51:48,281 [INFO] New connection from 127.0.0.1:56569
+2026-12-13 18:51:48,282 [INFO] Disconnected: 127.0.0.1:56569 [role=operator]
+2026-12-13 18:51:48,288 [INFO] New connection from 127.0.0.1:56570
+2026-12-13 18:51:48,290 [INFO] Authenticated: 127.0.0.1:56570  role=operator
+2026-12-13 19:00:01,037 [INFO] Disconnected: 127.0.0.1:56570 [role=operator]
+2026-12-13 19:18:30,058 [INFO] Shutting down.
+2026-12-13 19:52:07,793 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 19:52:07,794 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 19:52:07,794 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 19:52:07,794 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 19:55:32,612 [INFO] New connection from 127.0.0.1:57125
+2026-12-13 19:55:32,612 [INFO] Disconnected: 127.0.0.1:57125 [role=operator]
+2026-12-13 19:55:32,613 [INFO] New connection from 127.0.0.1:57126
+2026-12-13 19:55:32,613 [INFO] Authenticated: 127.0.0.1:57126  role=operator
+2026-12-13 19:55:36,073 [INFO] New connection from 192.168.64.3:60970
+2026-12-13 19:55:36,074 [INFO] Victim check-in #1 from 192.168.64.3:60970 auto=none (window 20s)
+2026-12-13 19:55:56,081 [INFO] Disconnected: 192.168.64.3:60970 [role=boot]
+2026-12-13 19:58:35,670 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 19:58:35,670 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-13 19:58:35,670 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 19:58:35,670 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 19:58:36,981 [INFO] New connection from 127.0.0.1:57155
+2026-12-13 19:58:36,981 [INFO] Authenticated: 127.0.0.1:57155  role=operator
+2026-12-13 19:58:36,982 [INFO] New connection from 127.0.0.1:57156
+2026-12-13 19:58:36,982 [INFO] Victim check-in #1 from 127.0.0.1:57156 auto=ms_settings (window 6s)
+2026-12-13 19:58:36,991 [INFO] New connection from 127.0.0.1:57157
+2026-12-13 19:58:36,991 [INFO] Disconnected: 127.0.0.1:57157 [role=operator]
+2026-12-13 19:58:36,991 [INFO] New connection from 127.0.0.1:57158
+2026-12-13 19:58:36,991 [INFO] Authenticated: 127.0.0.1:57158  role=operator
+2026-12-13 19:58:36,992 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:57158
+2026-12-13 19:58:36,992 [INFO] Operator decision: victim 1 -> cmstp
+2026-12-13 19:58:36,992 [INFO] Decision sent: victim 1 -> cmstp (operator)
+2026-12-13 19:58:36,992 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:57158
+2026-12-13 19:58:36,993 [INFO] Dispatch module='boot' action='pending' (server-side decision plane) by 127.0.0.1:57158
+2026-12-13 19:58:36,993 [INFO] New connection from 127.0.0.1:57159
+2026-12-13 19:58:36,993 [INFO] Victim check-in #2 from 127.0.0.1:57159 auto=ms_settings (window 6s)
+2026-12-13 19:58:42,994 [INFO] Decision sent: victim 2 -> ms_settings (matrix_auto)
+2026-12-13 19:58:42,996 [INFO] New connection from 127.0.0.1:57162
+2026-12-13 19:58:42,996 [INFO] Victim check-in #3 from 127.0.0.1:57162 auto=standard (window 6s)
+2026-12-13 19:58:48,999 [INFO] Decision sent: victim 3 -> standard (matrix_auto)
+2026-12-13 19:58:48,999 [INFO] Connection closed by 127.0.0.1:57155
+2026-12-13 19:58:49,000 [INFO] Disconnected: 127.0.0.1:57155 [role=operator]
+2026-12-13 19:58:48,999 [INFO] Disconnected: 127.0.0.1:57158 [role=operator]
+2026-12-13 19:58:49,000 [INFO] Shutting down.
+2026-12-13 19:59:09,103 [INFO] Shutting down.

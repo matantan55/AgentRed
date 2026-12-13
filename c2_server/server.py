@@ -329,6 +329,16 @@ class ClientHandler(threading.Thread):
             "auto": auto, "operator": op, "vector": vector, "source": source,
             "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "facts": facts,
         })
+        # Every check-in ends VISIBLY on the operator console — including
+        # "none" (nothing will be installed): the decision itself is news.
+        self._broadcast_to_operators({
+            "event": "victim_decision_sent", "victim_id": vid,
+            "peer": entry["peer"], "vector": vector, "source": source,
+            "message": f"Check-in #{vid}: decision sent to victim — "
+                       + ("no PoC (install aborted)" if vector == "none"
+                          else f"PoC = {vector}"),
+        })
+        log.info("Decision sent: victim %s -> %s (%s)", vid, vector, source)
         self._send({"status": "ok", "vector": vector, "source": source,
                     "victim_id": vid})
 

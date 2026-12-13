@@ -96,7 +96,7 @@
       "properties": {
         "event": {
           "type": "string",
-          "enum": ["window_focus", "notification_seen", "agent_joined", "agent_left", "agent_snapshot", "victim_checkin", "victim_installed"],
+          "enum": ["window_focus", "notification_seen", "agent_joined", "agent_left", "agent_snapshot", "victim_checkin", "victim_decision_sent", "victim_installed"],
           "description": "Event category identifier."
         },
         "peer": {

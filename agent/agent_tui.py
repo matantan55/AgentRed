@@ -434,6 +434,11 @@ class OperatorApp(App):
                            f"[b]{esc(str(e.get('auto_vector')))}[/b] — decide in "
                            f"{e.get('window_s')}s: choose_uac_vector(facts=…) → "
                            f"victim_decision(victim_id, vector)")
+            elif et == "victim_decision_sent":
+                self._line("push", f"  {'🛑' if e.get('vector') == 'none' else '📤'} "
+                                   f"decision → victim #{esc(str(e.get('victim_id')))}: "
+                                   f"[b]{esc(str(e.get('vector')))}[/b] "
+                                   f"({esc(str(e.get('source')) or '?')})")
             elif et == "victim_installed":
                 self._line("push", f"  🚀 [b]PoC USED:[/b] "
                                    f"[b]{esc(str(e.get('vector')))}[/b] on "
