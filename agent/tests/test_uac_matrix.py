@@ -48,6 +48,15 @@ class TestRegimeGates:
         r = m.assess(facts(elevated=True))
         assert r["regime"] == "already_elevated" and r["verdict"] is None
 
+    def test_standard_user_elevation_trap(self):
+        # DEVICE #1 TRAP (real VM, 2026-12-13): Windows reports
+        # TokenElevation=TRUE for STANDARD users — nothing was ever filtered.
+        # Membership must be checked BEFORE the elevation flag, or a
+        # non-admin machine reads as "already_elevated" and the attacker
+        # silently loses the not_admin answer.
+        r = m.assess(facts(elevated=True, admins=False, elevation_type=3))
+        assert r["regime"] == "not_admin" and r["verdict"] is None
+
     def test_uac_disabled_plain_elevate(self):
         r = m.assess(facts(lua=0))
         assert r["regime"] == "uac_disabled" and r["verdict"] is None

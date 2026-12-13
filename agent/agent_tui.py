@@ -434,6 +434,13 @@ class OperatorApp(App):
                            f"[b]{esc(str(e.get('auto_vector')))}[/b] — decide in "
                            f"{e.get('window_s')}s: choose_uac_vector(facts=…) → "
                            f"victim_decision(victim_id, vector)")
+            elif et == "victim_installed":
+                self._line("push", f"  🚀 [b]PoC USED:[/b] "
+                                   f"[b]{esc(str(e.get('vector')))}[/b] on "
+                                   f"{esc(str(e.get('peer')))}"
+                                   + (f" — check-in #{esc(str(e.get('victim_id')))}"
+                                      f", decided by {esc(str(e.get('decision_source')))}"
+                                      if e.get("victim_id") is not None else ""))
             elif et == "agent_snapshot":
                 peers = e.get("peers") or []
                 v = str(peers[0]) if peers else None

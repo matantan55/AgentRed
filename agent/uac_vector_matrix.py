@@ -93,21 +93,27 @@ def assess(facts: dict) -> dict:
            "checked_against": CHECKED_AGAINST, "build": build,
            "regime": "legacy_uac", "options": [], "verdict": None, "notes": []}
 
-    # ── regime gates: order = plan §3 (0..3) ────────────────────────────
-    if elevated:
+    # ── regime gates: order = plan §3 (0..3), corrected by device #1 ───
+    # MEMBERSHIP FIRST: Windows reports TokenElevation=TRUE for STANDARD
+    # users too (their token was never filtered — there was nothing to
+    # filter). Live VM check-in 2026-12-13 proved `elevated` alone is a lie
+    # for non-admins; a standard user has no admin rights to bypass INTO.
+    if not admins:
+        out["regime"] = "not_admin"
+        out["notes"].append("User is NOT in local Administrators: all three vectors hard-fail. "
+                            "UAC bypass elevates EXISTING admin rights — it cannot create them. "
+                            "Different phase of the course (credential access) applies.")
+        return out
+    etype = _n(who.get("elevation_type"), 0)      # 1=Full 2=Limited 3=Default
+    if elevated or etype == 1:
         out["regime"] = "already_elevated"
-        out["notes"].append("Token is already High/System — no UAC vector needed; "
-                            "run the operation directly.")
+        out["notes"].append("Admin token is already High/System — no UAC vector needed; "
+                            "spawn /agent directly.")
         return out
     if enable_lua == 0:
         out["regime"] = "uac_disabled"
         out["notes"].append("EnableLUA=0: an admin-group token can simply request High IL "
                             "(no auto-elevation trick required).")
-        return out
-    if not admins:
-        out["regime"] = "not_admin"
-        out["notes"].append("User is NOT in local Administrators: all three vectors hard-fail. "
-                            "Different phase of the course (credential access) applies.")
         return out
     if ap_mode == 2:
         out["regime"] = "administrator_protection"

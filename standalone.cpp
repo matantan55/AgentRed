@@ -473,6 +473,15 @@ static int sa_mode_install(const std::string& vector_req) {
 
     std::string how, err;
     bool ok = false;
+    // Stamp proof-of-PoC for the /agent child's auth frame: the operator
+    // gets a victim_installed event naming the vector ACTUALLY run here
+    // (not just the one decided) — closes the decide→execute feedback loop.
+    {
+        std::string note = "{\"vector\":\"" + vec +
+                           "\",\"runkey\":" + (runkey ? std::string("true") : std::string("false")) + "}";
+        SetEnvironmentVariableA("SA_INSTALL_NOTE", note.c_str());
+    }
+
     if (vec == "direct") {
         ok = sa_spawn_plain("/agent"); how = "direct spawn (already elevated / UAC off)";
         if (!ok) err = "CreateProcess failed";

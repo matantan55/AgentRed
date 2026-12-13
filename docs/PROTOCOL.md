@@ -70,8 +70,11 @@ Immediately upon establishing a TCP connection, the client (operator or victim i
 
 ### Agent (Victim Implant) Handshake
 ```json
-{"token": "<C2_AUTH_TOKEN>", "role": "agent"}
+{"token": "<C2_AUTH_TOKEN>", "role": "agent",
+ "installed": "{\"vector\": \"ms_settings\", \"runkey\": true}"}
 ```
+`installed` is OPTIONAL — present only when the process was spawned by the
+boot/installer flow (proof-of-PoC env stamp, see `victim_installed` below).
 
 **Server Success Response**:
 ```json
@@ -309,6 +312,17 @@ Push events originate from the victim agent and are broadcasted by the server to
 ### Agent Lifecycle Events (server-generated)
 In addition to victim telemetry, the **server** broadcasts connection-lifecycle
 events so operators always know which target is on the hook:
+
+**`victim_installed` — proof-of-PoC feedback.** When a boot installer executes
+a vector it stamps `SA_INSTALL_NOTE` (`{"vector", "runkey"}`) into the
+elevated child; the agent's auth frame carries it as `installed`. The server
+links the note to the originating check-in by IP and tells every operator
+which PoC was ACTUALLY used — not just which one was decided:
+```json
+{"event": "victim_installed", "peer": "192.168.64.2:57601",
+ "vector": "ms_settings", "victim_id": 1, "decision_source": "matrix_auto",
+ "message": "PoC USED on 192.168.64.2: ms_settings (check-in #1, decided by matrix_auto)"}
+```
 
 ```json
 {"event": "agent_joined", "peer": "192.168.1.24:55058",
