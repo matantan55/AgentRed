@@ -232,6 +232,31 @@ Controls Windows Defender state on the victim (requires admin).
 
 ---
 
+### 3.7 Module: `recon`
+Read-only target profiling that feeds the operator-side UAC-vector decision
+matrix (`agent/uac_vector_matrix.py`). **No writes, no process spawns** —
+pure registry/token/session APIs (itself a course talking point: what does
+low-noise telemetry look like to EDR?).
+
+#### Actions:
+- **`collect`**: returns the facts JSON —
+  `os` (product/build/ubr/arch/hostname), `uac` policy block
+  (`enable_lua`, `cpba_admin`, `prompt_secure_desktop`,
+  **`admin_approval_mode`** = Administrator Protection switch,
+  raw ints; **-1 = value absent**, matrix applies Windows defaults),
+  `who` (admin-group membership via CheckTokenMembership, token
+  elevation state, session id vs console session → `interactive`,
+  APPDATA + space-safety), `vectors` (presence of slui/cmstp/fodhelper/
+  computerdefaults), `foothold` (Run-key/AppInit/APPDATA-dir artifacts),
+  `defender` posture.
+- The *verdict* (ranked ms-settings / slui / cmstp options + regime gates:
+  already-elevated, EnableLUA=0, not-admin, Administrator Protection) is
+  computed operator-side by `choose_uac_vector`, **never target-side** —
+  technique-status data changes faster than implant redeploys.
+- *Payload*: `{"action": "collect"}`
+
+---
+
 ## 4. Push Event Telemetry Protocol
 
 Push events originate from the victim agent and are broadcasted by the server to all authenticated operators without request/response locking.

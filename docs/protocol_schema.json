@@ -51,7 +51,7 @@
       "properties": {
         "module": {
           "type": "string",
-          "enum": ["activity", "registry", "ssh", "rdp", "notify", "shell", "defender"],
+          "enum": ["activity", "registry", "ssh", "rdp", "notify", "shell", "defender", "recon"],
           "description": "Target module subsystem name."
         },
         "where": {
