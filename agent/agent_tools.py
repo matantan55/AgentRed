@@ -586,7 +586,7 @@ def t_file_download(remote_path: str, local_path: str):
 
 # ── Raw (allowlisted) ────────────────────────────────────────────────
 
-RAW_ALLOWED = {"ssh", "rdp", "registry", "activity", "notify", "shell", "pivot"}
+RAW_ALLOWED = {"ssh", "rdp", "registry", "activity", "notify", "shell", "pivot", "recon"}
 
 
 @tool("raw", "Send any module/action payload verbatim (allowlisted modules only).",
@@ -597,6 +597,53 @@ def t_raw(module: str, payload: dict):
                 "message": f"Module {module!r} is not exposed by this wrapper. "
                            f"Allowed: {sorted(RAW_ALLOWED)}"}
     return _send(module, payload)
+
+
+# ── Recon / UAC-vector selection ─────────────────────────────────────
+
+_recon_cache: dict = {"facts": None, "ts": 0.0}
+
+
+@tool("recon_target", "Collect read-only target facts (OS build, UAC policy, "
+      "token, session, vector binaries, foothold, Defender). No writes, no "
+      "process spawns on the target.", {})
+def t_recon_target():
+    import time
+    resp = _send("recon", {"action": "collect"})
+    if isinstance(resp, dict) and resp.get("status") == "ok":
+        _recon_cache["facts"] = resp
+        _recon_cache["ts"] = time.monotonic()
+    return resp
+
+
+@tool("choose_uac_vector", "Rank the lab's UAC escalation vectors "
+      "(ms-settings / slui / cmstp) from recon facts using the local decision "
+      "matrix — returns regime, ranked options, top verdict. READ-ONLY "
+      "advisory; no target traffic unless a fresh recon is needed.",
+      {"refresh": "bool, default True: re-run recon_target when cached facts "
+                  "are older than 5 min or absent",
+       "facts": "optional: explicit recon JSON to assess instead of cache"})
+def t_choose_uac_vector(refresh: bool = True, facts: dict | None = None):
+    import time
+    try:
+        import uac_vector_matrix as _uvm
+    except ImportError:  # imported as part of the agent package
+        from agent import uac_vector_matrix as _uvm
+    if facts is None:
+        stale = (_recon_cache["facts"] is None
+                 or (time.monotonic() - _recon_cache["ts"]) > 300)
+        if stale and refresh:
+            r = t_recon_target()
+            if not (isinstance(r, dict) and r.get("status") == "ok"):
+                return {"status": "error",
+                        "message": "recon_target failed — no facts to assess",
+                        "raw": r}
+        facts = _recon_cache["facts"]
+    if facts is None:
+        return {"status": "error",
+                "message": "no cached recon facts; call recon_target first "
+                           "or pass facts= explicitly"}
+    return _uvm.assess(facts)
 
 
 # ──────────────────────────────────────────────────────────────────────

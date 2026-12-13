@@ -242,6 +242,30 @@ def handle_cmd(cmd: str) -> str:
     return f"'{cmd.split()[0]}' is not recognized as an internal or external command."
 
 
+def h_recon(p: dict):
+    """Fake Win11 24H2 admin workstation facts (mirrors recon_mod output)."""
+    if p.get("action") != "collect":
+        return {"status": "error", "message": f"recon: unknown action {p.get('action')!r}"}
+    return {
+        "status": "ok", "version": "recon/1",
+        "os": {"product": "Windows 11 Pro", "release": "23H2", "build": 26100,
+               "ubr": 4484, "arch": "amd64", "hostname": "LAB-VM"},
+        "uac": {"enable_lua": 1, "cpba_admin": 5, "cpba_user": 3,
+                "prompt_secure_desktop": 1, "admin_approval_mode": -1,
+                "validate_admin_codesig": -1},
+        "who": {"user": "lab", "in_admins": True, "elevated": False,
+                "elevation_type": 2, "session_id": 1, "console_session": 1,
+                "interactive": True,
+                "appdata": "C:\\Users\\lab\\AppData\\Roaming",
+                "appdata_no_space": True},
+        "vectors": {"slui": True, "cmstp": True, "fodhelper": True,
+                    "computerdefaults": True},
+        "foothold": {"standalone_runkey": False, "appinit_load": False,
+                     "appinit_dlls": False, "appdata_dir": False},
+        "defender": {"dis_antispy": -1, "dis_realtime": -1},
+    }
+
+
 def h_shell(p: dict):
     a = p.get("action")
     if a == "start":
@@ -317,6 +341,8 @@ def client_loop(conn: socket.socket):
             resp = h_notify(payload, send_event)
         elif module == "shell":
             resp = h_shell(payload)
+        elif module == "recon":
+            resp = h_recon(payload)
         else:
             resp = {"status": "error", "message": f"no module {module!r} in mock"}
         send(resp)
