@@ -1583,3 +1583,22 @@ psutil.AccessDenied: (pid=41090)
 2026-12-14 10:16:18,693 [INFO] Disconnected: 127.0.0.1:59048 [role=operator]
 2026-12-14 10:16:18,693 [INFO] Disconnected: 127.0.0.1:59051 [role=operator]
 2026-12-14 10:16:18,693 [INFO] Shutting down.
+2026-12-14 12:33:42,556 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 12:33:42,558 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-14 12:33:42,558 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-14 12:33:42,558 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-14 12:36:18,980 [INFO] New connection from 127.0.0.1:59750
+2026-12-14 12:36:18,981 [INFO] Disconnected: 127.0.0.1:59750 [role=operator]
+2026-12-14 12:36:18,982 [INFO] New connection from 127.0.0.1:59751
+2026-12-14 12:36:18,982 [INFO] Authenticated: 127.0.0.1:59751  role=operator
+2026-12-14 12:36:58,246 [INFO] New connection from 192.168.64.5:58586
+2026-12-14 12:36:58,246 [INFO] Victim check-in #1 from 192.168.64.5:58586 auto=standard (window 20s)
+2026-12-14 12:37:18,249 [INFO] Decision sent: victim 1 -> standard (matrix_auto)
+2026-12-14 12:37:18,252 [INFO] Disconnected: 192.168.64.5:58586 [role=boot]
+2026-12-14 12:37:19,470 [INFO] New connection from 192.168.64.5:58600
+2026-12-14 12:37:19,471 [INFO] victim_installed: 192.168.64.5:58600 vector=standard
+2026-12-14 12:37:19,471 [INFO] Authenticated: 192.168.64.5:58600  role=agent
+2026-12-14 12:40:59,119 [INFO] Relay module='token' action='whoami' → agent
+2026-12-14 12:40:59,129 [INFO] Relay module='token' action='list' → agent
+2026-12-14 12:41:42,514 [INFO] Relay module='recon' action='collect' → agent
+2026-12-14 12:41:47,127 [INFO] Disconnected: 127.0.0.1:59751 [role=operator]

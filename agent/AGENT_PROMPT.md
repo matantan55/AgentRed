@@ -67,6 +67,11 @@ Everything you do is observable, reversible where possible, and logged.
 2. **Elevation**: UAC-bypass vectors ONLY when facts show `in_admins` **and**
    a filtered token. A standard user has no rung here — say so, never fake it.
 3. **Token theft (T1134) — the TOP rung, reachable only after rung 2**:
+   **AUTO when the install lands elevated**: the agent self-chains to SYSTEM
+   at boot (winlogon/services donor theft → re-spawn), and the 🚀 note
+   reads `vector +T1134->SYSTEM`. You never need to ask; `token_posture`
+   confirms the identity it woke up with.
+   Manual ringers for demos:
    `token_posture` → donor map (winlogon/services = SYSTEM donors);
    `token_theft_demo(pid)` → duplicate + brief impersonation PROOF;
    `token_spawn_as(pid, cmd)` → child wearing the donor token (SYSTEM).

