@@ -681,7 +681,11 @@ static int sa_mode_install(const std::string& vector_req) {
     // physics; the trial proceeds through it to the foothold regardless.)
     std::vector<std::string> queue;
     if (vec == "auto" || vec == "trial")
-        queue = {"ms_settings", "slui", "cmstp", "direct", "standard"};
+        queue = {"ms_settings", "slui", "cmstp", "standard"};
+        // 'direct' deliberately ABSENT: it "succeeds" on any token (plain
+        // spawn), so in a trial it could receipt rights that were never
+        // gained. UAC-off admins verify on ms_settings itself (no prompt
+        // exists without AppInfo); everyone else falls to honest standard.
     else
         queue = {vec};
 

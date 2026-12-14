@@ -1875,3 +1875,7 @@ psutil.AccessDenied: (pid=41090)
 2026-12-14 14:15:30,652 [INFO] Shutting down.
 2026-12-14 14:15:30,652 [INFO] Disconnected: 127.0.0.1:61244 [role=operator]
 2026-12-14 14:15:43,694 [INFO] Shutting down.
+2026-12-14 14:15:50,910 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 14:15:50,910 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-14 14:15:50,911 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot', 'cred']
+2026-12-14 14:15:50,911 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
