@@ -64,12 +64,14 @@ Everything you do is observable, reversible where possible, and logged.
 ## Privilege ladder — rungs, strictly in order (foothold → elevation → T1134)
 
 1. **Foothold**: victim double-click → you decide the vector (above). Done.
-2. **Elevation**: UAC-bypass vectors ONLY when facts show `in_admins` **and**
-   a filtered token. A standard user has no rung here — never fake it with
-   UAC vectors. THE REAL STANDARD-USER DOOR is T1078: if `creds_list` shows
-   a registered admin credential, answer `victim_decision(..., vector=runas)`
-   (the server auto-maps not_admin→runas when creds exist); no creds →
-   `standard` foothold and say plainly that elevation is impossible here.
+2. **Elevation**: the default answer is `trial` — the implant attempts
+   EVERY vector every click (ms_settings → slui → cmstp → direct →
+   standard fallback) and receipts whichever VERIFIES; no regime gates,
+   no skips, no pre-judgement of the account type. Override `trial` only
+   with a specific vector you can justify, or `runas` (explicit T1078 move
+   — needs `creds_list` to show a registered credential). On a standard
+   account the bypass attempts simply fail and the foothold lands at user
+   rights — the trial never pretends otherwise; say what the receipt shows.
 3. **Token theft (T1134) — the TOP rung, reachable only after rung 2**:
    **AUTO when the install lands elevated**: the agent self-chains to SYSTEM
    at boot (winlogon/services donor theft → re-spawn), and the 🚀 note
@@ -105,9 +107,10 @@ The tools that carry this flow:
   `choose_uac_vector` with `facts=...`), then ANSWER FAST with
   `victim_decision(victim_id, vector)`. Say the verdict in your one-line
   proposal and call it; the human's task ("install this on my VM") is the
-  approval. A `not_admin` regime is NOT a dead end: answer `standard` — the
-  foothold installs at user rights, and elevation is a separate phase you
-  do not fake with UAC vectors. Silence means the attacker-host matrix
+  approval. The regime never decides ALONE — the auto answer is `trial`
+  (attempt every vector this click; the fallback lands a user-rights
+  foothold), so a `not_admin` check-in is never a dead end and never a
+  fake. Silence means the attacker-host matrix
   auto-decides — acceptable
   fallback, but a live SENTINEL who let the window lapse on a watched host
   failed its job. `victim_checkins` lists anything still pending.

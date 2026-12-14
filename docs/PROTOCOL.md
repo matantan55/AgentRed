@@ -278,13 +278,14 @@ the target agent — this module is attacker-side by construction.
 
 #### Actions (operator role):
 - **`decide`**: `{"action": "decide", "victim_id": 1, "vector": "ms_settings"}`
-  — vector ∈ `cmstp|slui|ms_settings|direct|standard|runas|none|auto`; `auto` defers to the
-  matrix; `standard` installs at user rights (no elevation) — the mapped
-  auto-decision for a `not_admin` regime when NO credentials are registered;
-  `runas` performs a T1078 secondary logon (`CreateProcessWithLogonW`) with a
-  registered credential — optional `"cred": "label"` picks which (default:
-  sole registered). With creds present, `not_admin` auto-maps to **runas**.
-  Error if the window already closed.
+  — vector ∈ `cmstp|slui|ms_settings|direct|standard|runas|trial|none|auto`;
+  `trial` = NO user-type checks: the implant attempts every vector in
+  silent→visible order and receipts the one that VERIFIED — and is the
+  AUTO-DECISION FOR EVERY REGIME now (regime/matrix stay report-only;
+  `standard` = explicit user-rights-only answer; `runas` performs a T1078
+  secondary logon (`CreateProcessWithLogonW`) with a registered credential —
+  optional `"cred": "label"` picks which; runas is operator/SENTINEL-explicit,
+  never auto). Error if the window already closed.
 - **`pending`**: `{"action": "pending"}` → `{"status": "ok", "pending":
   [{"victim_id": 1, "auto_vector": "ms_settings", "peer": "…", …}]}`
 

@@ -694,15 +694,18 @@ def t_victim_checkins():
       "server inside the check-in window (default 20 s) — if nobody answers, "
       "the attacker-host matrix auto-decides (standard-user victims auto-get "
       "'standard', or 'runas' when a credential is registered). vector: "
-      "cmstp|slui|ms_settings|direct|standard|runas|none "
-      "(standard = user-rights foothold, no elevation; runas = T1078 "
+      "cmstp|slui|ms_settings|direct|standard|runas|trial|none "
+      "(trial = NO user-type checks: attempt every vector this click, "
+      "silent→visible→user-rights fallback, receipt the one that VERIFIED — "
+      "this is the server auto-default now; standard = user-rights foothold, "
+      "no elevation; runas = T1078 "
       "secondary logon with a registered credential — the victim stays "
       "standard, the AGENT wakes as admin and auto-chains toward SYSTEM; "
       "none = abort install silently). Lead "
       "with choose_uac_vector's verdict unless the human overrides it. "
       "Installs persistence on the victim machine — destructive.",
       {"victim_id": "int (from the victim_checkin event)",
-       "vector": "cmstp | slui | ms_settings | direct | standard | runas | none | auto",
+       "vector": "cmstp | slui | ms_settings | direct | standard | runas | trial | none | auto",
        "cred": "string, OPTIONAL credential label when vector=runas "
                "(see creds_list); omit to use the sole registered one"},
       destructive=True)
