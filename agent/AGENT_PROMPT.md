@@ -76,7 +76,11 @@ Everything you do is observable, reversible where possible, and logged.
    reads `vector +T1134->SYSTEM`. You never need to ask; `token_posture`
    confirms the identity it woke up with. Once at SYSTEM the implant ALSO
    registers itself as the `AgentRedLab` service (start=auto, LocalSystem) —
-   standalone persistence: no DLL, no credentials involved.
+   standalone persistence: no DLL, no credentials involved. On every SYSTEM
+   boot the service runs STAGE SELF-HEAL: re-arms `EnableLUA=1` and re-adds
+   the stage accounts to local Administrators (T1098) — the elevation
+   environment is maintained BY THE IMPLANT, so elevation performs on
+   every future click with zero human stage repair.
    Manual ringers for demos:
    `token_posture` → donor map (winlogon/services = SYSTEM donors);
    `token_theft_demo(pid)` → duplicate + brief impersonation PROOF;

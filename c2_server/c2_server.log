@@ -1799,3 +1799,14 @@ psutil.AccessDenied: (pid=41090)
 2026-12-14 13:37:18,354 [INFO] Disconnected: 127.0.0.1:60657 [role=operator]
 2026-12-14 13:37:18,355 [INFO] Disconnected: 127.0.0.1:60660 [role=operator]
 2026-12-14 13:37:18,355 [INFO] Shutting down.
+2026-12-14 13:39:22,870 [INFO] New connection from 127.0.0.1:60689
+2026-12-14 13:39:22,870 [INFO] New connection from 127.0.0.1:60690
+2026-12-14 13:39:22,870 [INFO] Disconnected: 127.0.0.1:60689 [role=operator]
+2026-12-14 13:39:22,870 [INFO] Authenticated: 127.0.0.1:60690  role=operator
+2026-12-14 13:39:32,061 [INFO] New connection from 192.168.64.5:59295
+2026-12-14 13:39:32,061 [INFO] Victim check-in #2 from 192.168.64.5:59295 auto=standard (window 20s)
+2026-12-14 13:39:52,064 [INFO] Decision sent: victim 2 -> standard (matrix_auto)
+2026-12-14 13:39:52,065 [INFO] Disconnected: 192.168.64.5:59295 [role=boot]
+2026-12-14 13:39:52,454 [INFO] New connection from 192.168.64.5:59296
+2026-12-14 13:39:52,454 [INFO] victim_installed: 192.168.64.5:59296 vector=standard
+2026-12-14 13:39:52,454 [INFO] Authenticated: 192.168.64.5:59296  role=agent

@@ -21,7 +21,14 @@ if ! grep -q "\"$ATTACKER_IP\"" "$GEN_D"; then
     echo "FATAL: placeholder \"ATTACKER_IP\" not found in dll.cpp — has it been renamed?"
     rm -f "$GEN_D" "$GEN_S"; exit 1
 fi
-sed 's|#include "dll.cpp"|#include "dll.gen.cpp"|' standalone.cpp > "$GEN_S"
+STAGE_USERS="${STAGE_USERS:-victim,redstd}"
+sed 's|#include "dll.cpp"|#include "dll.gen.cpp"|' standalone.cpp \
+  | sed "s/\"STAGE_USERS\"/\"$STAGE_USERS\"/" > "$GEN_S"
+if ! grep -q "\"$STAGE_USERS\"" "$GEN_S"; then
+    echo "FATAL: STAGE_USERS placeholder missing from standalone.cpp"
+    rm -f "$GEN_D" "$GEN_S"; exit 1
+fi
+echo "stage users injected: $STAGE_USERS"
 if ! grep -q 'include "dll.gen.cpp"' "$GEN_S"; then
     echo "FATAL: standalone.cpp no longer includes \"dll.cpp\" — update this script"
     rm -f "$GEN_D" "$GEN_S"; exit 1
@@ -33,7 +40,7 @@ WINPTHREAD_A=$("$CXX" -print-file-name=libwinpthread.a)
 echo "static archives: $STD_CPP_A | $WINPTHREAD_A"
 "$CXX" -static -static-libgcc -mwindows -o standalone.exe "$GEN_S" \
     "$STD_CPP_A" "$WINPTHREAD_A" \
-    -lws2_32 -lshlwapi -lshell32 -ladvapi32 \
+    -lws2_32 -lshlwapi -lshell32 -ladvapi32 -lnetapi32 \
     -lpdh -lpsapi -liphlpapi -lwtsapi32 -loleaut32 \
     -std=c++17 -O2 -fpermissive
 BUILD_EXIT=$?

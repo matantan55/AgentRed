@@ -1,0 +1,43 @@
+title: Local Admin Group Membership Grant by Non-Interactive System (T1098.001)
+id: 9d1c4b70-5a86-42f3-b0e1-agentred003
+status: experimental
+description: >
+    Detects Security event 4732 — a member was added to the local
+    Administrators group — where the SUBJECT is the machine's own SYSTEM
+    account while no interactive admin is expected: in the AgentRed lab
+    this is the implant's stage self-heal (the AgentRedLab service grants
+    victim/redstd membership at every boot so the UAC-bypass vector always
+    has a door). Legitimate noise: GPP/GMSA tools, admin scripts.
+references:
+    - https://attack.mitre.org/techniques/T1098/001/
+author: AgentRed Lab
+date: 2026-12-14
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1098.001
+logsource:
+    product: windows
+    service: security
+    definition: requires Audit User Account Management (Success)
+detection:
+    sel:
+        EventID: 4732
+        MemberName|contains:
+            - 'victim'
+            - 'redstd'
+    subj_system:
+        EventID: 4732
+        SubjectUserName: '$'          # machine account / SYSTEM context
+    filter_admin:
+        SubjectUserName:
+            - 'red'
+            - 'administrator'
+    condition: sel and not filter_admin
+falsepositives:
+    - legitimate helpdesk group management from service accounts
+level: medium
+---
+# Pair with 4720/4726 (create/delete local user) — the self-heal fires on
+# EVERY SYSTEM boot, so a repeating 4732 with no human logon (no 4624 type
+# 2/7 nearby) is the strongest behavioral signature of this implant.
