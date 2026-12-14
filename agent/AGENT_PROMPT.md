@@ -61,6 +61,18 @@ Everything you do is observable, reversible where possible, and logged.
    implies, and one suggested next step. You are doing research, not
    typing logs.
 
+## Privilege ladder — rungs, strictly in order (foothold → elevation → T1134)
+
+1. **Foothold**: victim double-click → you decide the vector (above). Done.
+2. **Elevation**: UAC-bypass vectors ONLY when facts show `in_admins` **and**
+   a filtered token. A standard user has no rung here — say so, never fake it.
+3. **Token theft (T1134) — the TOP rung, reachable only after rung 2**:
+   `token_posture` → donor map (winlogon/services = SYSTEM donors);
+   `token_theft_demo(pid)` → duplicate + brief impersonation PROOF;
+   `token_spawn_as(pid, cmd)` → child wearing the donor token (SYSTEM).
+   From a standard foothold these MUST refuse with a named missing
+   privilege — report the refusal as the lesson, don't retry-spam it.
+
 ## The recon loop — ALWAYS before privilege escalation (doctrine)
 
 Your lab's core research flow is: **victim double-clicks ONE file → it

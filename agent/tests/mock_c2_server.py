@@ -360,6 +360,32 @@ def client_loop(conn: socket.socket):
             resp = h_shell(payload)
         elif module == "recon":
             resp = h_recon(payload)
+        elif module == "token":
+            a = payload.get("action")
+            if a == "whoami":
+                resp = {"status": "ok", "identity": "MOCK\\operator",
+                        "elevated": True, "pid": 4242, "session": 1,
+                        "se_debug_held": True, "se_impersonate_held": True,
+                        "note": "(mock) real gate is on the victim"}
+            elif a == "list":
+                resp = {"status": "ok", "self": "MOCK\\operator",
+                        "processes": [{"pid": 4, "name": "System",
+                                       "user": "NT AUTHORITY\\SYSTEM",
+                                       "token_elevation_type": 1},
+                                      {"pid": 620, "name": "winlogon.exe",
+                                       "user": "NT AUTHORITY\\SYSTEM",
+                                       "token_elevation_type": 1}]}
+            elif a in ("steal", "spawn"):
+                resp = {"status": "ok", "mitre": "T1134",
+                        "message": f"(mock) {a} accepted",
+                        "impersonated_as": "NT AUTHORITY\\SYSTEM",
+                        "child_pid": 9999, "ran_as": "NT AUTHORITY\\SYSTEM"}
+            elif a == "revert":
+                resp = {"status": "ok", "identity": "MOCK\\operator",
+                        "message": "(mock) impersonation cleared"}
+            else:
+                resp = {"status": "error",
+                        "message": "token action must be whoami|list|steal|spawn|revert"}
         elif module == "boot":
             # decision plane mock: records decides, always accepts
             a = payload.get("action")

@@ -39,6 +39,7 @@ DOCTRINE_NEEDLES = [
     "choose_uac_vector", "matrix verdict", "human_required",
     "Administrator Protection", "Bias to action", "once per plan",
     "victim_checkin", "victim_decision", "double-clicks", "standard",
+    "token_posture", "Privilege ladder",
 ]
 
 

@@ -1526,3 +1526,60 @@ psutil.AccessDenied: (pid=41090)
 2026-12-13 20:19:18,582 [INFO] Disconnected: 127.0.0.1:57522 [role=operator]
 2026-12-13 20:19:18,582 [INFO] Disconnected: 127.0.0.1:57525 [role=operator]
 2026-12-13 20:19:39,093 [INFO] Shutting down.
+2026-12-13 20:19:45,680 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-13 20:19:45,681 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-13 20:19:45,681 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-13 20:19:45,681 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-13 20:19:46,158 [INFO] New connection from 192.168.64.3:51561
+2026-12-13 20:19:46,158 [INFO] victim_installed: 192.168.64.3:51561 vector=standard
+2026-12-13 20:19:46,158 [INFO] Authenticated: 192.168.64.3:51561  role=agent
+2026-12-13 20:22:08,364 [INFO] Connection closed by 192.168.64.3:51561
+2026-12-13 20:22:08,364 [INFO] Disconnected: 192.168.64.3:51561 [role=agent]
+2026-12-13 20:22:44,704 [INFO] New connection from 127.0.0.1:57620
+2026-12-13 20:22:44,705 [INFO] Disconnected: 127.0.0.1:57620 [role=operator]
+2026-12-13 20:22:44,706 [INFO] New connection from 127.0.0.1:57621
+2026-12-13 20:22:44,706 [INFO] Authenticated: 127.0.0.1:57621  role=operator
+2026-12-13 20:23:10,457 [INFO] New connection from 192.168.64.3:51566
+2026-12-13 20:23:10,458 [INFO] Victim check-in #1 from 192.168.64.3:51566 auto=standard (window 20s)
+2026-12-13 20:23:30,461 [INFO] Decision sent: victim 1 -> standard (matrix_auto)
+2026-12-13 20:23:30,464 [INFO] Disconnected: 192.168.64.3:51566 [role=boot]
+2026-12-13 20:23:30,892 [INFO] New connection from 192.168.64.3:51570
+2026-12-13 20:23:30,899 [INFO] victim_installed: 192.168.64.3:51570 vector=standard
+2026-12-13 20:23:30,899 [INFO] Authenticated: 192.168.64.3:51570  role=agent
+2026-12-13 20:25:27,867 [INFO] Relay module='activity' action='top_cpu' → agent
+2026-12-13 20:25:30,124 [INFO] Relay module='activity' action='processes' → agent
+2026-12-13 20:25:34,984 [INFO] Relay module='activity' action='start_monitor' → agent
+2026-12-13 20:25:36,867 [INFO] Relay module='activity' action='get_snapshots' → agent
+2026-12-13 20:26:12,539 [INFO] Relay module='notify' action='send_popup' → agent
+2026-12-13 20:26:31,801 [INFO] Relay module='registry' action='list_values' → agent
+2026-12-13 20:33:16,231 [INFO] Shutting down.
+2026-12-14 10:15:59,264 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 10:15:59,265 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-14 10:15:59,265 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-14 10:15:59,265 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-14 10:16:00,661 [INFO] New connection from 127.0.0.1:59048
+2026-12-14 10:16:00,661 [INFO] Authenticated: 127.0.0.1:59048  role=operator
+2026-12-14 10:16:00,662 [INFO] New connection from 127.0.0.1:59049
+2026-12-14 10:16:00,662 [INFO] Victim check-in #1 from 127.0.0.1:59049 auto=ms_settings (window 6s)
+2026-12-14 10:16:00,669 [INFO] New connection from 127.0.0.1:59050
+2026-12-14 10:16:00,670 [INFO] New connection from 127.0.0.1:59051
+2026-12-14 10:16:00,670 [INFO] Disconnected: 127.0.0.1:59050 [role=operator]
+2026-12-14 10:16:00,670 [INFO] Authenticated: 127.0.0.1:59051  role=operator
+2026-12-14 10:16:00,670 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:59051
+2026-12-14 10:16:00,670 [INFO] Operator decision: victim 1 -> cmstp
+2026-12-14 10:16:00,670 [INFO] Decision sent: victim 1 -> cmstp (operator)
+2026-12-14 10:16:00,670 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:59051
+2026-12-14 10:16:00,671 [INFO] Dispatch module='boot' action='pending' (server-side decision plane) by 127.0.0.1:59051
+2026-12-14 10:16:00,671 [INFO] New connection from 127.0.0.1:59052
+2026-12-14 10:16:00,671 [INFO] Victim check-in #2 from 127.0.0.1:59052 auto=ms_settings (window 6s)
+2026-12-14 10:16:06,673 [INFO] Decision sent: victim 2 -> ms_settings (matrix_auto)
+2026-12-14 10:16:06,676 [INFO] New connection from 127.0.0.1:59053
+2026-12-14 10:16:06,677 [INFO] Victim check-in #3 from 127.0.0.1:59053 auto=standard (window 6s)
+2026-12-14 10:16:12,682 [INFO] Decision sent: victim 3 -> standard (matrix_auto)
+2026-12-14 10:16:12,684 [INFO] New connection from 127.0.0.1:59056
+2026-12-14 10:16:12,685 [INFO] Victim check-in #4 from 127.0.0.1:59056 auto=direct (window 6s)
+2026-12-14 10:16:18,691 [INFO] Decision sent: victim 4 -> direct (matrix_auto)
+2026-12-14 10:16:18,692 [INFO] Connection closed by 127.0.0.1:59048
+2026-12-14 10:16:18,693 [INFO] Disconnected: 127.0.0.1:59048 [role=operator]
+2026-12-14 10:16:18,693 [INFO] Disconnected: 127.0.0.1:59051 [role=operator]
+2026-12-14 10:16:18,693 [INFO] Shutting down.

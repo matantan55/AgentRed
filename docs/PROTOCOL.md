@@ -311,6 +311,29 @@ Push events originate from the victim agent and are broadcasted by the server to
 }
 ```
 
+### 3.9 Module: `token` — T1134 token theft (the elevated-only rung)
+
+Relayed to the victim agent (no server-side implementation; without an
+agent the command returns "no server-side module" — by design).
+
+| action | payload | result |
+|--------|---------|--------|
+| `whoami` | — | identity in effect **on the handler thread**, `elevated`, pid, session, `se_debug_held`, `se_impersonate_held` |
+| `list`   | — | up to 250 processes with owner user SID/name + token elevation type — the donor map |
+| `steal`  | `{pid, persist?}` | `OpenProcess → OpenProcessToken(DUPLICATE\|IMPERSONATE) → DuplicateTokenEx → ImpersonateLoggedOnUser`, report donor user + current identity, then `RevertToSelf` unless `persist` (T1134.001) |
+| `spawn`  | `{pid, cmd}` | same duplication then `CreateProcessWithTokenW` — child runs **as the donor** (T1134.002; winlogon/services donors ⇒ SYSTEM child) |
+| `revert` | — | `RevertToSelf` on the handler thread |
+
+**Gates are the lesson:** the duplication steps need `SeDebugPrivilege`
+to open other users' processes and `SeImpersonatePrivilege` to spend the
+token — held only by elevated tokens. From a standard foothold every
+`steal`/`spawn` returns an error naming the exact missing privilege; that
+refusal, not a retry, is the correct operator response. The chain to
+enable this rung: foothold → elevation (UAC vector if admin-class, else
+T1078 creds) → token theft. Detection pair:
+`docs/sigma/process_access_token_theft_behavioral.yml` (Sysmon-10
+`0x40`/`0x1040` grants) and the `4672` SeDebug-assignment security event.
+
 ### Agent Lifecycle Events (server-generated)
 In addition to victim telemetry, the **server** broadcasts connection-lifecycle
 events so operators always know which target is on the hook:
