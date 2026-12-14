@@ -395,14 +395,18 @@ class OperatorApp(App):
         elif kind == "observation":
             obs = ev[1]
             status = str(obs.get("status", "?"))
-            body = esc(A.trim(obs, 1200))
+            raw = A.trim(obs, 1200)
+            # NEVER slice after escaping: an odd cut inside "[[" (escaped
+            # bracket) leaves a live "[" that rich then reads as a TAG —
+            # that's the crash we saw with matrix notes on screen.
+            body = esc(raw)
             tone = ("[green]" if status == "ok" else
                     "[red]" if status in ("error", "denied_by_human") else "[yellow]")
             self._line("tool",
                        f"  ⎿  {tone}{esc(status)}[/] "
-                       f"[dim]{body[:110].replace(chr(10), ' ')}{'…' if len(body) > 110 else ''}[/dim]")
-            self._mount(Collapsible(Static(body, classes="obsbody"),
-                                    title=f"⎿ full result ({len(body)} chars)",
+                       f"[dim]{esc(raw[:110]).replace(chr(10), ' ')}{'…' if len(raw) > 110 else ''}[/dim]")
+            self._mount(Collapsible(Static(body, classes="obsbody", markup=False),
+                                    title=f"⎿ full result ({len(raw)} chars)",
                                     collapsed=True))
         elif kind == "final":
             self.transcript.append(("final", ev[1]))

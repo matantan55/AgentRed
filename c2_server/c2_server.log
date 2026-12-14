@@ -1602,3 +1602,16 @@ psutil.AccessDenied: (pid=41090)
 2026-12-14 12:40:59,129 [INFO] Relay module='token' action='list' → agent
 2026-12-14 12:41:42,514 [INFO] Relay module='recon' action='collect' → agent
 2026-12-14 12:41:47,127 [INFO] Disconnected: 127.0.0.1:59751 [role=operator]
+2026-12-14 12:50:15,151 [INFO] New connection from 127.0.0.1:59934
+2026-12-14 12:50:15,152 [INFO] New connection from 127.0.0.1:59935
+2026-12-14 12:50:15,153 [INFO] Disconnected: 127.0.0.1:59934 [role=operator]
+2026-12-14 12:50:15,153 [WARNING] Auth failure from 127.0.0.1:59935
+2026-12-14 12:50:15,153 [INFO] Disconnected: 127.0.0.1:59935 [role=operator]
+2026-12-14 12:51:17,710 [INFO] Shutting down.
+2026-12-14 12:51:41,259 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 12:51:41,259 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-14 12:51:41,259 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot']
+2026-12-14 12:51:41,260 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-14 12:51:43,931 [INFO] New connection from 192.168.64.5:58166
+2026-12-14 12:51:43,931 [INFO] victim_installed: 192.168.64.5:58166 vector=standard
+2026-12-14 12:51:43,931 [INFO] Authenticated: 192.168.64.5:58166  role=agent
