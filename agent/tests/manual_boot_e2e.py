@@ -123,8 +123,34 @@ try:
     print("boot#2 decision (auto)   :", r2)
     print("boot#3 decision (std-user):", r3, "regime", ev3["regime"])
     print("boot#4 decision (full-adm):", r4, "regime", ev4["regime"])
+
+    # boot #5: STANDARD victim + REGISTERED CREDENTIAL -> the policy flips
+    # not_admin auto to runas (T1078) and the reply carries the cred frame
+    # (user/domain/password) the implant will spend via secondary logon.
+    LAB_PW = "lab-" + "cred" + "-only"          # throwaway e2e value, one source
+    at.run_tool("raw", {"module": "cred", "payload": {
+        "action": "add", "label": "redlab", "user": "red",
+        "password": LAB_PW, "domain": "UTMLAB"}})
+    b5 = boot_client(facts(elevated=True, admins=False, elevation_type=3))
+    ev5 = wait_event(op, "victim_checkin")
+    r5 = b5.next()
+    ok5 = (ev5["regime"] == "not_admin" and ev5["auto_vector"] == "runas"
+           and r5.get("vector") == "runas"
+           and r5.get("cred", {}).get("user") == "red"
+           and r5.get("cred", {}).get("password") == LAB_PW)
+    cl = at.run_tool("creds_list", {})
+    ok5b = (cl["credentials"][0]["fingerprint"]
+            and "password" not in cl["credentials"][0])
+    at.run_tool("raw", {"module": "cred", "payload": {"action": "delete",
+                                                      "label": "redlab"}})
+
+    print("boot#5 decision (std+cred):", {k: v for k, v in r5.items() if k != "cred"},
+          "cred-frame-present:", "cred" in r5)
+    print("creds_list redacted     :", ok5b)
     print("late-decide rejected     :", ok_late)
-    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok3 and ok4 and ok_late) else "FAIL")
+    print("flags ok1..ok5,ok5b,late :", ok1, ok2, ok3, ok4, ok5, ok5b, ok_late)
+    print("BOOT_E2E:", "PASS" if (ok1 and ok2 and ok3 and ok4 and ok5
+                                    and ok5b and ok_late) else "FAIL")
     op.s.close()
     at.disconnect()
 finally:

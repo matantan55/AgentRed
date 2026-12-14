@@ -278,10 +278,13 @@ the target agent — this module is attacker-side by construction.
 
 #### Actions (operator role):
 - **`decide`**: `{"action": "decide", "victim_id": 1, "vector": "ms_settings"}`
-  — vector ∈ `cmstp|slui|ms_settings|direct|standard|none|auto`; `auto` defers to the
+  — vector ∈ `cmstp|slui|ms_settings|direct|standard|runas|none|auto`; `auto` defers to the
   matrix; `standard` installs at user rights (no elevation) — the mapped
-  auto-decision for a `not_admin` regime (a standard victim still gets a
-  foothold). Error if the window already closed.
+  auto-decision for a `not_admin` regime when NO credentials are registered;
+  `runas` performs a T1078 secondary logon (`CreateProcessWithLogonW`) with a
+  registered credential — optional `"cred": "label"` picks which (default:
+  sole registered). With creds present, `not_admin` auto-maps to **runas**.
+  Error if the window already closed.
 - **`pending`**: `{"action": "pending"}` → `{"status": "ok", "pending":
   [{"victim_id": 1, "auto_vector": "ms_settings", "peer": "…", …}]}`
 
@@ -333,6 +336,24 @@ enable this rung: foothold → elevation (UAC vector if admin-class, else
 T1078 creds) → token theft. Detection pair:
 `docs/sigma/process_access_token_theft_behavioral.yml` (Sysmon-10
 `0x40`/`0x1040` grants) and the `4672` SeDebug-assignment security event.
+
+### 3.10 Module: `cred` — attacker-host credential vault (runas enabler)
+
+**Never relayed, memory-only, never logged** (lives and dies with the
+server process). Unlocks `boot` vector `runas` = T1078 Valid Accounts:
+the victim stays a standard user; the IMPLANT spends the operator's admin
+credential at install time via secondary logon — no UAC prompt exists on
+that path, so the victim sees nothing. The credential travels ONLY inside
+the runas decision reply on the lab LAN (cleartext by course design — lab
+passwords only).
+
+- **`add`**: `{"action": "add", "label": "red-lab", "user": "red", "password": "...", "domain": "WIN-VQE..."(opt)}`
+- **`list`**: → `{"credentials": [{label, user, domain, fingerprint}]}` — the
+  password field exists in NO reply, ever (sha-8 fingerprint to correlate).
+- **`delete`**: `{"action": "delete", "label": "red-lab"}`
+- Detection pair (victim side): Security 4648 (explicit-credential logon) +
+  4624 LogonType **9** (NewLogon — secondary logon; interactive sessions are
+  type 2/3, so 9 is near-unmarked) — `docs/sigma/win_logon_newlogon_secondary_runas.yml`.
 
 ### Agent Lifecycle Events (server-generated)
 In addition to victim telemetry, the **server** broadcasts connection-lifecycle

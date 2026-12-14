@@ -482,8 +482,10 @@ victim double-clicks s.exe
              (scores facts with agent/uac_vector_matrix.py; ~20 s decision window)
         ◄── decision {vector, source} on the same socket ───────────────────────┘
    └─ exe installs EXACTLY the chosen vector; "none" = silent no-op;
-      regime policy mapping on the attacker host: not_admin → "standard"
-      (foothold at user rights), already_elevated / uac_disabled →
+      regime policy mapping on the attacker host: not_admin → "runas" when an
+      admin credential sits in the vault (T1078: agent logons as the admin —
+      victim still sees nothing — then auto-chains toward SYSTEM), else
+      "standard" (foothold at user rights), already_elevated / uac_disabled →
       "direct" (agent spawns at FULL rights, no prompt — the escalation
       outcome without needing a bypass), administrator_protection →
       "standard" (auto-elevation PoCs dead, foothold alive)

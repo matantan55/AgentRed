@@ -65,7 +65,11 @@ Everything you do is observable, reversible where possible, and logged.
 
 1. **Foothold**: victim double-click → you decide the vector (above). Done.
 2. **Elevation**: UAC-bypass vectors ONLY when facts show `in_admins` **and**
-   a filtered token. A standard user has no rung here — say so, never fake it.
+   a filtered token. A standard user has no rung here — never fake it with
+   UAC vectors. THE REAL STANDARD-USER DOOR is T1078: if `creds_list` shows
+   a registered admin credential, answer `victim_decision(..., vector=runas)`
+   (the server auto-maps not_admin→runas when creds exist); no creds →
+   `standard` foothold and say plainly that elevation is impossible here.
 3. **Token theft (T1134) — the TOP rung, reachable only after rung 2**:
    **AUTO when the install lands elevated**: the agent self-chains to SYSTEM
    at boot (winlogon/services donor theft → re-spawn), and the 🚀 note

@@ -1,0 +1,41 @@
+title: Secondary Logon via CreateProcessWithLogonW (T1078 runas)
+id: 7c4b9e2a-1f33-4a8b-9d5c-agentred001
+status: experimental
+description: >
+    Detects Windows Security logon type 9 (NewLogon) — the secondary-logon
+    type produced by runas / CreateProcessWithLogonW, i.e. an explicit
+    credential used to start a process as ANOTHER user from within a live
+    session. In the AgentRed lab this is the vector=runas (T1078) install
+    step: a standard-user implant spawning an admin agent. Legitimate
+    noise: scheduled maintenance scripts and sysadmin runas use.
+references:
+    - https://attack.mitre.org/techniques/T1078/
+    - https://github.com/matan-mishali/AgentRed (AgentRed lab reference)
+author: AgentRed Lab
+date: 2026-12-13
+tags:
+    - attack.privilege_escalation
+    - attack.persistence
+    - attack.t1078.002
+logsource:
+    product: windows
+    service: security
+    definition: requires Audit Logon (Success) — event 4624 / 4648
+detection:
+    sel_newlogon:
+        EventID: 4624
+        LogonType: 9          # NewLogon: secondary logon, never interactive
+    sel_explicit:
+        EventID: 4648         # explicit-credential logon (pairs 1:1 with 9)
+        ProcessName|endswith:
+            - '\standalone.exe'
+            - '\runas.exe'
+    timeframe: 2m
+    condition: sel_newlogon or sel_explicit
+falsepositives:
+    - administrators' own runas usage, backup/automation scripts
+level: medium
+---
+# Companion: the child agent then SELF-CHAINES to SYSTEM (T1134) — pair
+# this rule with process_access_token_theft_behavioral.yml; the 4624-9 →
+# Sysmon-10 0x1040 sequence on one host is this lab's full one-click chain.

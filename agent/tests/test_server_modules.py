@@ -328,6 +328,41 @@ class TestBootDecisionPlane(unittest.TestCase):
         finally:
             self.server._BOOT_PENDING.pop(vid, None)
 
+    def test_runas_needs_registered_credential(self):
+        # T1078 door: runas is only answerable with a vault entry; unknown
+        # labels error; the password NEVER appears in any vault reply.
+        import threading
+        saved = dict(self.server._CREDS)
+        self.server._CREDS.clear()
+        ev = threading.Event()
+        vid = 987654
+        self.server._BOOT_PENDING[vid] = {"event": ev, "operator": None,
+                                         "operator_cred": None,
+                                         "facts": {}, "auto": "runas",
+                                         "peer": "t"}
+        try:
+            r = self.server.BootModule().handle(
+                {"action": "decide", "victim_id": vid, "vector": "runas"})
+            self.assertEqual(r["status"], "error")
+            self.assertIn("no credentials registered", r["message"])
+            a = self.server.CredModule().handle(
+                {"action": "add", "label": "t-lab", "user": "u", "password": "***"})
+            self.assertEqual(a["status"], "ok")
+            r2 = self.server.BootModule().handle(
+                {"action": "decide", "victim_id": vid, "vector": "runas",
+                 "cred": "ghost"})
+            self.assertEqual(r2["status"], "error")
+            self.assertIn("unknown credential label", r2["message"])
+            lst = self.server.CredModule().handle({"action": "list"})
+            self.assertNotIn("S3cr3t-lab-pw", str(lst))   # redaction invariant
+            r3 = self.server.BootModule().handle(
+                {"action": "decide", "victim_id": vid, "vector": "runas"})
+            self.assertEqual(r3["status"], "ok")          # sole cred resolves
+        finally:
+            self.server._BOOT_PENDING.pop(vid, None)
+            self.server._CREDS.clear()
+            self.server._CREDS.update(saved)
+
     def test_decide_sets_operator_and_signals_event(self):
         import threading
         ev = threading.Event()

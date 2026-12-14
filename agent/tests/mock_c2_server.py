@@ -61,6 +61,7 @@ CONNS = [
 RUN_KEY = {"OneDrive": r"C:\Program Files\Microsoft OneDrive\OneDrive.exe /background",
            "SecurityHealth": r"%windir%\system32\SecurityHealthSystray.exe",
            "LabAgent": r"C:\ProgramData\lab\agentloader.exe --cfg beacon.json"}
+MOCK_CREDS: dict = {}   # cred vault mirror for mock e2e (memory-only)
 
 
 # ── module handlers ───────────────────────────────────────────────────
@@ -386,6 +387,23 @@ def client_loop(conn: socket.socket):
             else:
                 resp = {"status": "error",
                         "message": "token action must be whoami|list|steal|spawn|revert"}
+        elif module == "cred":
+            a = payload.get("action")
+            if a == "add":
+                MOCK_CREDS[payload.get("label")] = {
+                    "user": payload.get("user"),
+                    "domain": payload.get("domain", ""), "password": "x"}
+                resp = {"status": "ok", "count": len(MOCK_CREDS)}
+            elif a == "list":
+                resp = {"status": "ok", "credentials": [
+                    {"label": k, "user": v["user"], "domain": v["domain"],
+                     "fingerprint": "deadbeef"} for k, v in MOCK_CREDS.items()]}
+            elif a == "delete":
+                MOCK_CREDS.pop(payload.get("label"), None)
+                resp = {"status": "ok", "message": "(mock) wiped"}
+            else:
+                resp = {"status": "error",
+                        "message": "cred action must be add|list|delete"}
         elif module == "boot":
             # decision plane mock: records decides, always accepts
             a = payload.get("action")

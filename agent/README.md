@@ -9,7 +9,7 @@ adds no capabilities beyond what `client.py` already dispatches.
  you (researcher) ──"what's eating CPU?"/"show me notes.txt"──▶ agent.py  (LLM loop)
                                                                  │  one JSON action per step
                                                                  ▼
-                                                             agent_tools.py   ← tool layer (51 tools)
+                                                             agent_tools.py   ← tool layer (54 tools)
                                                                  │  reuses C2Client from
                                                                  ▼
                                                              client.py ──token auth──▶ C2 server ──▶ Windows agent (DLL)
