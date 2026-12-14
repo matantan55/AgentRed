@@ -1,0 +1,36 @@
+title: AgentRedLab SYSTEM service installed via SCM (T1543.003)
+id: 3f2a6c81-9e07-4b52-a1d4-agentred002
+status: experimental
+description: >
+    Detects a new auto-start local service whose binary is the AgentRed
+    standalone implant — in the lab this is the post-token-theft persistence
+    rung: the SYSTEM agent registers AgentRedLab (binPath = staged
+    standalone.exe /agent). Real-world noise: any installer service; the
+    named service + user-writable binPath (AppData) is the tell.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: AgentRed Lab
+date: 2026-12-14
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: system
+detection:
+    sel:
+        EventID: 7045          # Service control manager installed service
+        ServiceName: 'AgentRedLab'
+    sel_binpath_userdir:
+        EventID: 7045
+        ImagePath|contains:
+            - '\AppData\Roaming\'
+            - '\Temp\'
+    condition: sel or sel_binpath_userdir
+falsepositives:
+    - lab re-runs (this exact name is intentional in the course)
+level: high
+---
+# Companion: 4697 (Security log, auditpol "Detailed Tracking") catches the
+# same install for EDR pipelines that don't ingest System log 7045.

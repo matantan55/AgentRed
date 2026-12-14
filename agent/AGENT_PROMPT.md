@@ -74,7 +74,9 @@ Everything you do is observable, reversible where possible, and logged.
    **AUTO when the install lands elevated**: the agent self-chains to SYSTEM
    at boot (winlogon/services donor theft → re-spawn), and the 🚀 note
    reads `vector +T1134->SYSTEM`. You never need to ask; `token_posture`
-   confirms the identity it woke up with.
+   confirms the identity it woke up with. Once at SYSTEM the implant ALSO
+   registers itself as the `AgentRedLab` service (start=auto, LocalSystem) —
+   standalone persistence: no DLL, no credentials involved.
    Manual ringers for demos:
    `token_posture` → donor map (winlogon/services = SYSTEM donors);
    `token_theft_demo(pid)` → duplicate + brief impersonation PROOF;

@@ -439,6 +439,10 @@ What `/remove` automatically executes:
 - Removes the `"Windows Security Health"` entry from `HKCU\Run`.
 - Cleans up residual file association keys in `HKCU\Software\Classes\exefile`.
 - Terminates watchdog mutexes (`Global\__C2SafeMtx__`).
+- **Standalone implant (`standalone.exe /remove`)**: deletes the HKCU Run entry
+  + staged copy, and — if present — stops & wipes the `AgentRedLab` SYSTEM
+  service (needs an elevated shell; the standalone chain never installs DLLs
+  or needs credentials, so there is nothing else to clean).
 
 ---
 

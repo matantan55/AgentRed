@@ -1735,3 +1735,67 @@ psutil.AccessDenied: (pid=41090)
 2026-12-14 13:13:06,624 [INFO] Disconnected: 127.0.0.1:60293 [role=operator]
 2026-12-14 13:13:06,624 [INFO] Shutting down.
 2026-12-14 13:13:36,896 [INFO] Shutting down.
+2026-12-14 13:13:48,580 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 13:13:48,581 [WARNING] C2 server (NO TLS) on 0.0.0.0:4444 — use --certfile/--keyfile in production!
+2026-12-14 13:13:48,581 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot', 'cred']
+2026-12-14 13:13:48,581 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-14 13:13:49,012 [INFO] New connection from 192.168.64.5:51918
+2026-12-14 13:13:49,012 [INFO] victim_installed: 192.168.64.5:51918 vector=standard
+2026-12-14 13:13:49,012 [INFO] Authenticated: 192.168.64.5:51918  role=agent
+2026-12-14 13:17:20,077 [INFO] Connection closed by 192.168.64.5:51918
+2026-12-14 13:17:20,078 [INFO] Disconnected: 192.168.64.5:51918 [role=agent]
+2026-12-14 13:26:26,192 [INFO] New connection from 127.0.0.1:60489
+2026-12-14 13:26:26,193 [INFO] New connection from 127.0.0.1:60490
+2026-12-14 13:26:26,193 [INFO] Authenticated: 127.0.0.1:60490  role=operator
+2026-12-14 13:26:26,193 [INFO] Disconnected: 127.0.0.1:60489 [role=operator]
+2026-12-14 13:26:34,607 [INFO] New connection from 192.168.64.5:61491
+2026-12-14 13:26:34,607 [INFO] Victim check-in #1 from 192.168.64.5:61491 auto=standard (window 20s)
+2026-12-14 13:26:54,609 [INFO] Decision sent: victim 1 -> standard (matrix_auto)
+2026-12-14 13:26:54,619 [INFO] Disconnected: 192.168.64.5:61491 [role=boot]
+2026-12-14 13:26:56,345 [INFO] New connection from 192.168.64.5:61492
+2026-12-14 13:26:56,355 [INFO] victim_installed: 192.168.64.5:61492 vector=standard
+2026-12-14 13:26:56,355 [INFO] Authenticated: 192.168.64.5:61492  role=agent
+2026-12-14 13:30:30,924 [INFO] Relay module='token' action='whoami' → agent
+2026-12-14 13:30:30,938 [INFO] Relay module='token' action='list' → agent
+2026-12-14 13:30:56,487 [INFO] Relay module='recon' action='collect' → agent
+2026-12-14 13:31:24,147 [INFO] Dispatch module='cred' action='list' (server-side vault) by 127.0.0.1:60490
+2026-12-14 13:34:57,567 [INFO] Connection closed by 192.168.64.5:61492
+2026-12-14 13:34:57,568 [INFO] Disconnected: 192.168.64.5:61492 [role=agent]
+2026-12-14 13:35:03,428 [INFO] Disconnected: 127.0.0.1:60490 [role=operator]
+2026-12-14 13:36:52,930 [INFO] Boot vector matrix loaded from uac_vector_matrix.py
+2026-12-14 13:36:52,930 [WARNING] C2 server (NO TLS) on 127.0.0.1:14501 — use --certfile/--keyfile in production!
+2026-12-14 13:36:52,930 [INFO] Loaded modules: ['ssh', 'rdp', 'registry', 'activity', 'boot', 'cred']
+2026-12-14 13:36:52,930 [INFO] Auth token env: C2_AUTH_TOKEN  (current value hidden)
+2026-12-14 13:36:54,329 [INFO] New connection from 127.0.0.1:60657
+2026-12-14 13:36:54,329 [INFO] Authenticated: 127.0.0.1:60657  role=operator
+2026-12-14 13:36:54,329 [INFO] New connection from 127.0.0.1:60658
+2026-12-14 13:36:54,330 [INFO] Victim check-in #1 from 127.0.0.1:60658 auto=ms_settings (window 6s)
+2026-12-14 13:36:54,337 [INFO] New connection from 127.0.0.1:60659
+2026-12-14 13:36:54,337 [INFO] Disconnected: 127.0.0.1:60659 [role=operator]
+2026-12-14 13:36:54,337 [INFO] New connection from 127.0.0.1:60660
+2026-12-14 13:36:54,337 [INFO] Authenticated: 127.0.0.1:60660  role=operator
+2026-12-14 13:36:54,337 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:60660
+2026-12-14 13:36:54,337 [INFO] Operator decision: victim 1 -> cmstp
+2026-12-14 13:36:54,338 [INFO] Decision sent: victim 1 -> cmstp (operator)
+2026-12-14 13:36:54,338 [INFO] Dispatch module='boot' action='decide' (server-side decision plane) by 127.0.0.1:60660
+2026-12-14 13:36:54,338 [INFO] Dispatch module='boot' action='pending' (server-side decision plane) by 127.0.0.1:60660
+2026-12-14 13:36:54,338 [INFO] New connection from 127.0.0.1:60661
+2026-12-14 13:36:54,338 [INFO] Victim check-in #2 from 127.0.0.1:60661 auto=ms_settings (window 6s)
+2026-12-14 13:37:00,340 [INFO] Decision sent: victim 2 -> ms_settings (matrix_auto)
+2026-12-14 13:37:00,342 [INFO] New connection from 127.0.0.1:60664
+2026-12-14 13:37:00,343 [INFO] Victim check-in #3 from 127.0.0.1:60664 auto=standard (window 6s)
+2026-12-14 13:37:06,344 [INFO] Decision sent: victim 3 -> standard (matrix_auto)
+2026-12-14 13:37:06,348 [INFO] New connection from 127.0.0.1:60665
+2026-12-14 13:37:06,348 [INFO] Victim check-in #4 from 127.0.0.1:60665 auto=direct (window 6s)
+2026-12-14 13:37:12,349 [INFO] Decision sent: victim 4 -> direct (matrix_auto)
+2026-12-14 13:37:12,350 [INFO] Dispatch module='cred' action='add' (server-side vault) by 127.0.0.1:60660
+2026-12-14 13:37:12,350 [INFO] Credential 'redlab' registered (user='red' domain='UTMLAB') — memory-only
+2026-12-14 13:37:12,350 [INFO] New connection from 127.0.0.1:60666
+2026-12-14 13:37:12,351 [INFO] Victim check-in #5 from 127.0.0.1:60666 auto=runas (window 6s)
+2026-12-14 13:37:18,352 [INFO] Decision sent: victim 5 -> runas (matrix_auto cred=redlab)
+2026-12-14 13:37:18,353 [INFO] Dispatch module='cred' action='list' (server-side vault) by 127.0.0.1:60660
+2026-12-14 13:37:18,354 [INFO] Dispatch module='cred' action='delete' (server-side vault) by 127.0.0.1:60660
+2026-12-14 13:37:18,354 [INFO] Connection closed by 127.0.0.1:60657
+2026-12-14 13:37:18,354 [INFO] Disconnected: 127.0.0.1:60657 [role=operator]
+2026-12-14 13:37:18,355 [INFO] Disconnected: 127.0.0.1:60660 [role=operator]
+2026-12-14 13:37:18,355 [INFO] Shutting down.
